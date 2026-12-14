@@ -12,15 +12,15 @@ Each 2560×1440 wallpaper has a silent seven-second intro at 1280×720. The moti
 
 | Wallpaper | Intro |
 | --- | --- |
-| [Vespers](backgrounds/1-vespers.webp) | [Candlelight travels toward the altar.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [Stained glass casts colored light onto marble.](backgrounds/intros/2-rose-window.mp4) |
-| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Mist lifts as the corridor lamps glow.](backgrounds/intros/3-vesper-cloister.mp4) |
-| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [Gold light spreads from the monstrance across the floor.](backgrounds/intros/4-gilded-chapel.mp4) |
-| [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [Two tapers catch light beneath the rising incense.](backgrounds/intros/5-candlelit-nave.mp4) |
-| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Birds cross the sky as Florence lights up.](backgrounds/intros/6-florence-duomo.mp4) |
-| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [Chandeliers glow in sequence down the nave.](backgrounds/intros/7-vesper-chandeliers.mp4) |
-| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [Candlelight spreads through the incense.](backgrounds/intros/8-gothic-vigil.mp4) |
-| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Blue and amber light meet in the sanctuary.](backgrounds/intros/9-sagrada-familia.mp4) |
+| [Vespers](backgrounds/1-vespers.webp) | [Candlelight travels toward the altar as figures walk the nave, lamps sway, and incense rises.](backgrounds/intros/1-vespers.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [Stained glass casts shifting color onto marble while upper windows glow, censers sway, and smoke curls.](backgrounds/intros/2-rose-window.mp4) |
+| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Courtyard cypresses stir in the breeze as mist drifts, incense curls, and corridor lanterns kindle.](backgrounds/intros/3-vesper-cloister.mp4) |
+| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [Gold light spreads from the monstrance beneath a swinging ruby sanctuary lamp and curling incense.](backgrounds/intros/4-gilded-chapel.mp4) |
+| [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [Evening light streams through Gothic windows while candles, side chapels, torches, and figures come alive.](backgrounds/intros/5-candlelit-nave.mp4) |
+| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Trees sway and the Arno shimmers as twilight rays, birds, and city lights crown the Duomo.](backgrounds/intros/6-florence-duomo.mp4) |
+| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [From darkness, the lamplighter kindles the chandeliers as incense rises and people and dogs stir below.](backgrounds/intros/7-vesper-chandeliers.mp4) |
+| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [Sunlight streams from the upper left across candles, drifting incense, and a lively cathedral crowd.](backgrounds/intros/8-gothic-vigil.mp4) |
+| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Blue and amber shafts converge with rising incense and a candlelit wave behind the central Cross.](backgrounds/intros/9-sagrada-familia.mp4) |
 
 Press **Super + Ctrl + Space** to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene.
 
