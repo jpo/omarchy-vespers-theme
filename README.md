@@ -20,7 +20,7 @@ Each 2560×1440 wallpaper has a silent seven-second intro at 1280×720. The moti
 | [Florence Duomo](backgrounds/6-florence-duomo.webp) | [From dusk over the Arno, the camera pulls back through swaying cypresses as Florence lights up, birds cross the twilight sky, and golden crepuscular shafts break from the clouds to crown the Duomo and Campanile.](backgrounds/intros/6-florence-duomo.mp4) |
 | [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [From darkness, the lamplighter kindles the chandeliers as incense rises and people and dogs stir below.](backgrounds/intros/7-vesper-chandeliers.mp4) |
 | [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [Sunlight streams from the upper left across candles, drifting incense, and a lively cathedral crowd.](backgrounds/intros/8-gothic-vigil.mp4) |
-| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Blue and amber shafts converge with rising incense and a candlelit wave behind the central Cross.](backgrounds/intros/9-sagrada-familia.mp4) |
+| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [From twilight, the camera pulls back through the branching columns as an inward candle wave kindles behind the altar, sapphire and ruby-amber stained-glass shafts converge through rising incense, and a golden sunburst radiates from Christ on the Cross.](backgrounds/intros/9-sagrada-familia.mp4) |
 
 Press **Super + Ctrl + W** (also **Super + Ctrl + Space**, or **Appearance > Background** in the Omarchy menu) to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene:
 
