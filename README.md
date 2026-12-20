@@ -22,14 +22,14 @@ Each 2560×1440 wallpaper has a silent seven-second intro at 1280×720. The moti
 | [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [Sunlight streams from the upper left across candles, drifting incense, and a lively cathedral crowd.](backgrounds/intros/8-gothic-vigil.mp4) |
 | [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Blue and amber shafts converge with rising incense and a candlelit wave behind the central Cross.](backgrounds/intros/9-sagrada-familia.mp4) |
 
-Press **Super + Ctrl + Space** to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene.
+Press **Super + Ctrl + W** (also **Super + Ctrl + Space**, or **Appearance > Background** in the Omarchy menu) to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene:
 
 ```bash
 omarchy theme bg intro enable
 omarchy theme bg next
 ```
 
-Use `omarchy theme bg intro disable` to keep wallpapers still. This setting applies across themes.
+Use `omarchy theme bg intro disable` (or `omarchy theme bg intro toggle`) to keep wallpapers still. This setting applies across themes.
 
 ## Border colors
 
@@ -41,25 +41,30 @@ hyprland_active_border = "rgba(dfb46fff) rgba(8fb4c8ff) 45deg"
 
 ## Install
 
-### From a Git repository (recommended)
+### From the Omarchy Theme Marketplace
 
-Install directly with Omarchy (or paste `https://github.com/jpo/omarchy-vespers-theme` into **Install > Style > Theme** in the Omarchy menu):
+Vespers is listed on the [Omarchy Theme Marketplace](https://themes.omarchy.org/themes/vespers) and on [omarchy.org/themes](https://omarchy.org/themes/). With the [Theme Marketplace plugin](https://plugins.omarchy.org/plugin.html?id=tahayvr.theme-marketplace), search for **Vespers** and press **Enter** to install and apply it directly inside Omarchy.
+
+### From a Git repository
+
+Install directly with the Omarchy CLI, or open the Omarchy menu (**Super + Space**), choose **Install > Style > Theme**, and paste `https://github.com/jpo/omarchy-vespers-theme`:
 
 ```bash
-omarchy theme install https://github.com/jpo/omarchy-vespers-theme.git
+omarchy theme install https://github.com/jpo/omarchy-vespers-theme
 ```
 
-Omarchy automatically strips the `omarchy-` prefix and `-theme` suffix, installing the theme as **Vespers** (`~/.config/omarchy/themes/vespers`) and applying it immediately.
+Omarchy strips the `omarchy-` prefix and `-theme` suffix, installing the theme as **Vespers** (`~/.config/omarchy/themes/vespers`) and applying it immediately.
 
 ### Updating
 
-To pull future updates for git-installed themes, run **Update > Extra Themes** in the menu or:
+- **Marketplace installs:** Use the **Update** button (**Ctrl + U**) in the Theme Marketplace plugin when a newer validated commit is available.
+- **Git installs:** Run **Update > Extra Themes** in the Omarchy menu or:
 
 ```bash
 omarchy theme update
 ```
 
-If Vespers is currently active, run `omarchy theme refresh` (or re-select it in the theme picker) to regenerate app configs from any updated colors.
+If Vespers is currently active after a git update, run `omarchy theme refresh` (or re-select it in the theme picker) to regenerate app configs from any updated colors.
 
 ### Local installation
 
@@ -71,4 +76,4 @@ ln -s "$PWD" "$HOME/.config/omarchy/themes/vespers"
 omarchy theme set vespers
 ```
 
-The theme also appears as **Vespers** in the Omarchy theme picker.
+The theme also appears as **Vespers** in the Omarchy theme picker (**Super + Ctrl + T**, also **Super + Ctrl + Shift + Space**, or **Appearance > Theme**).
