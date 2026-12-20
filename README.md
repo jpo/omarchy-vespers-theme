@@ -13,7 +13,7 @@ Each 2560×1440 wallpaper has a silent seven-second intro at 1280×720. The moti
 | Wallpaper | Intro |
 | --- | --- |
 | [Vespers](backgrounds/1-vespers.webp) | [From darkness as clerics walk toward the sanctuary, the camera pulls back through the columns while a living flame kindles angel torches, inward candle dominoes, and a figure-eight chandelier cascade before a golden sunburst lights the vaults and marble aisle.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [Stained glass casts shifting color onto marble while upper windows glow, censers sway, and smoke curls.](backgrounds/intros/2-rose-window.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [From Gothic twilight, the camera pulls back through the piers as a splitting flame ignites 14 candelabra like dominoes, light circles the rose petals, and chromatic stained-glass beams pour onto the marble.](backgrounds/intros/2-rose-window.mp4) |
 | [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Courtyard cypresses stir in the breeze as mist drifts, incense curls, and corridor lanterns kindle.](backgrounds/intros/3-vesper-cloister.mp4) |
 | [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [Gold light spreads from the monstrance beneath a swinging ruby sanctuary lamp and curling incense.](backgrounds/intros/4-gilded-chapel.mp4) |
 | [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [Evening light streams through Gothic windows while candles, side chapels, torches, and figures come alive.](backgrounds/intros/5-candlelit-nave.mp4) |
