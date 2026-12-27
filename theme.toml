@@ -1,0 +1,175 @@
+# Vespers for Omarchy (Omarchy 4.6+)
+# Older Omarchy releases ignore this file and read colors.toml instead.
+
+[theme]
+name = "Vespers"
+author = "Josh O'Rourke"
+description = "Candle ivory on warm stone, with a brass-to-olive gradient around the focused window."
+mode = "dark"
+
+[colors]
+accent = "#DFB46F"
+selection = "#414738"
+muted = "#968D7B"
+
+background = "#1E1A15"
+dark_background = "#151512"
+darker_background = "#10110F"
+lighter_background = "#2A2820"
+
+foreground = "#EDE0C5"
+dark_foreground = "#968D7B"
+light_foreground = "#BFB39A"
+bright_foreground = "#FFF2D8"
+
+red = "#D98270"
+yellow = "#E9C776"
+orange = "#D7976D"
+green = "#A8BC82"
+cyan = "#97B7AE"
+blue = "#8FB4C8"
+magenta = "#C69AAF"
+brown = "#876A4E"
+
+bright_red = "#F1A28F"
+bright_yellow = "#FFE49A"
+bright_green = "#C4CC9D"
+bright_cyan = "#B3D1C7"
+bright_blue = "#B2C9D4"
+bright_magenta = "#D9BCCC"
+
+[hyprland]
+# Brass-to-olive gradient. For incense blue, use: "accent blue 45deg"
+active_border = "accent green 45deg"
+inactive_border = "rgba(594b39cc)"
+border_size = 2
+gaps_in = 5
+gaps_out = 10
+rounding = 0
+
+[hyprland.shadow]
+enabled = true
+range = 20
+render_power = 3
+color = "rgba(10110fcc)"
+color_inactive = "rgba(10110f88)"
+offset = [0, 6]
+
+[hyprland.groupbar]
+text_color = "foreground"
+text_color_inactive = "muted"
+active_color = "rgba(2a2820e6)"
+inactive_color = "rgba(151512cc)"
+
+[hyprland.animations]
+border = { speed = 5.0, curve = "easeOutQuint" }
+windowsIn = { speed = 3.6, curve = "easeOutQuint", style = "popin 90%" }
+windowsOut = { speed = 1.6, curve = "almostLinear", style = "popin 92%" }
+fadeIn = { speed = 1.8, curve = "almostLinear" }
+fadeOut = { speed = 1.4, curve = "almostLinear" }
+
+[shell.bar]
+background = "dark_background"
+background_alpha = 0.92
+text = "foreground"
+active = "red"
+
+[shell.controls]
+normal_color = "foreground"
+normal_border = "muted"
+normal_border_alpha = 0.45
+hover_cursor_color = "accent"
+hover_cursor_fill_alpha = 0.1
+hover_cursor_border = "accent"
+hover_cursor_border_alpha = 0.35
+selected_color = "accent"
+selected_fill_alpha = 0.2
+
+[shell.popups]
+background = "background"
+background_alpha = 0.97
+shadow_color = "darker_background"
+shadow_alpha = 0.45
+shadow_blur = 24
+shadow_spread = 0
+shadow_offset_x = 0
+shadow_offset_y = 6
+
+[shell.tooltip]
+background = "dark_background"
+background_alpha = 0.97
+border = "accent"
+border_alpha = 0.65
+shadow_color = "darker_background"
+shadow_alpha = 0.35
+shadow_blur = 16
+shadow_offset_y = 4
+
+[shell.notifications]
+background = "background"
+background_alpha = 0.97
+countdown = "accent"
+shadow_color = "darker_background"
+shadow_alpha = 0.45
+shadow_blur = 24
+shadow_offset_y = 6
+
+[shell.menu]
+background = "background"
+background_alpha = 0.97
+scrim = "darker_background"
+scrim_alpha = 0.55
+selected_background = "accent"
+selected_background_alpha = 0.16
+selected_text = "accent"
+selected_border = "accent"
+selected_border_alpha = 0.5
+shadow_color = "darker_background"
+shadow_alpha = 0.5
+shadow_blur = 28
+shadow_offset_y = 8
+
+[shell.launcher]
+background = "background"
+background_alpha = 0.95
+scrim = "darker_background"
+scrim_alpha = 0.55
+selected_background = "accent"
+selected_background_alpha = 0.16
+selected_text = "accent"
+selected_border = "accent"
+selected_border_alpha = 0.5
+
+[shell.polkit]
+background = "background"
+background_alpha = 0.97
+scrim = "darker_background"
+scrim_alpha = 0.55
+shadow_color = "darker_background"
+shadow_alpha = 0.5
+shadow_blur = 28
+shadow_offset_y = 8
+
+[shell.lock]
+background = "dark_background"
+background_alpha = 0.86
+text = "bright_foreground"
+placeholder = "muted"
+border = "muted"
+border_active = "hyprland.active_border"
+border_error = "red"
+selection = "accent"
+selection_alpha = 0.4
+shadow_color = "darker_background"
+shadow_alpha = 0.5
+shadow_blur = 28
+shadow_offset_y = 8
+
+[cursors]
+name = "monolith"
+
+[browser]
+color = "background"
+
+[keyboard]
+color = "accent"

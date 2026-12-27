@@ -1,6 +1,6 @@
 # Vespers for Omarchy
 
-Candle ivory on warm stone, with a brass-to-olive gradient around the focused window. The [palette](colors.toml) pairs incense blue and ember red with a muted olive selection.
+Candle ivory on warm stone, with a brass-to-olive gradient around the focused window. The [theme](theme.toml) (with a [colors.toml](colors.toml) fallback for older Omarchy releases) pairs incense blue and ember red with a muted olive selection.
 
 ![Vespers desktop preview with an editor and music player over the cloister](preview.png)
 
@@ -31,11 +31,25 @@ omarchy theme bg next
 
 Use `omarchy theme bg intro disable` (or `omarchy theme bg intro toggle`) to keep wallpapers still. This setting applies across themes.
 
+## Theme options (`theme.toml`)
+
+On Omarchy 4.6+, Vespers uses [`theme.toml`](theme.toml) to configure the full desktop look while keeping [`colors.toml`](colors.toml) for older releases:
+
+- **Hyprland:** Brass-to-olive active border (`45deg`), sharp window corners (`rounding = 0`), warm dark-stone shadows, themed groupbars, and measured window/fade animations.
+- **Omarchy shell:** Translucent dark-stone top bar, soft outer drop shadows on popups, menus, notifications, polkit, and the lock screen, warm brass-gold selection highlights, and brass-accented controls.
+- **Cursors & hardware:** Selects the **Monolith** cursor set (rendered in Vespers's palette), warm stone Chromium tint, and brass keyboard backlight tint.
+
 ## Border colors
 
-The default 45° gradient runs from brass (`#DFB46F`) to olive (`#A8BC82`). For [incense blue](screenshots/incense-blue.webp), replace the active border line in `colors.toml` and run `omarchy theme refresh`.
+The default 45° gradient runs from brass (`#DFB46F`) to olive (`#A8BC82`). For [incense blue](screenshots/incense-blue.webp), update `active_border` in `theme.toml` (or `hyprland_active_border` in `colors.toml` on older Omarchy versions) and run `omarchy theme refresh`:
 
 ```toml
+# theme.toml ([hyprland])
+active_border = "accent blue 45deg"
+```
+
+```toml
+# colors.toml (older Omarchy releases)
 hyprland_active_border = "rgba(dfb46fff) rgba(8fb4c8ff) 45deg"
 ```
 
@@ -64,7 +78,7 @@ Omarchy strips the `omarchy-` prefix and `-theme` suffix, installing the theme a
 omarchy theme update
 ```
 
-If Vespers is currently active after a git update, run `omarchy theme refresh` (or re-select it in the theme picker) to regenerate app configs from any updated colors.
+If Vespers is currently active after a git update, run `omarchy theme refresh` (or re-select it in the theme picker) to regenerate app configs from any updated theme options.
 
 ### Local installation
 
