@@ -12,15 +12,15 @@ Each painting comes to life for seven seconds. The viewpoint stays fixed as peop
 
 | Wallpaper | Intro |
 | --- | --- |
-| [Vespers](backgrounds/1-vespers.webp) | [A flame splits to light the angel torches, sweeps along the candles and winds up the chandelier as three clerics approach.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [Doves dip below the rose while twin flames kindle the candelabra from the side aisles inward.](backgrounds/intros/2-rose-window.mp4) |
+| [Vespers](backgrounds/1-vespers.webp) | [Twin flames light the aisle and climb the chandelier. Golden rays spread from the sanctuary across the vaults and marble.](backgrounds/intros/1-vespers.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [Doves cross the nave as light circles the rose petals and streams through seven stained-glass lancets onto the floor.](backgrounds/intros/2-rose-window.mp4) |
 | [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Lanterns light in turn down the arcade as incense rises from the thurible.](backgrounds/intros/3-vesper-cloister.mp4) |
 | [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [The sanctuary lamp swings as 26 tapers kindle in sequence and incense rises from the brass bowl.](backgrounds/intros/4-gilded-chapel.mp4) |
 | [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [A visitor gestures to a priest, a child looks up, and a hound bounds past the elder.](backgrounds/intros/5-candlelit-nave.mp4) |
 | [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Windows light up across Florence. Lamps spread along the Arno and reflect in the water as swifts bank over the Duomo.](backgrounds/intros/6-florence-duomo.mp4) |
 | [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter leans into his pole as the hounds stir on the nave floor.](backgrounds/intros/7-vesper-chandeliers.mp4) |
 | [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [A man takes two steps across the checkerboard floor while a woman points down the aisle.](backgrounds/intros/8-gothic-vigil.mp4) |
-| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Two doves climb between the piers as blue and amber light falls across the nave.](backgrounds/intros/9-sagrada-familia.mp4) |
+| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Two doves climb through sapphire and amber light as golden rays spread from the Cross toward the ceiling.](backgrounds/intros/9-sagrada-familia.mp4) |
 
 Press **Super + Ctrl + W** (also **Super + Ctrl + Space**, or **Appearance > Background** in the Omarchy menu) to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene:
 

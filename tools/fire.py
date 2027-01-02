@@ -51,6 +51,13 @@ TIERS = [
 ]
 
 
+# Finish lighting the chandelier before the sanctuary opens at 4.79 s.
+# Scale both the moving paths and their corresponding wick cues together.
+VESPERS_TEMPO = 0.78
+ROUTES[1] = [(t * VESPERS_TEMPO, left, right) for t, left, right in ROUTES[1]]
+TIERS = [(t * VESPERS_TEMPO, x, y) for t, x, y in TIERS]
+
+
 def ease(u):
     u = min(1.0, max(0.0, u))
     return u * u * (3 - 2 * u)
@@ -75,9 +82,10 @@ def curve(points):
 
 
 def prepare(scene, scale):
-    paths = [RISE]
+    rise = [(t * VESPERS_TEMPO, x, y) for t, x, y in RISE] if scene == 1 else RISE
+    paths = [rise]
     for side in (1, 2):
-        path = [RISE[-1]]
+        path = [rise[-1]]
         if scene == 2:
             # Clear the rose window and turn toward the hanging lamps.
             direction = -1 if side == 1 else 1

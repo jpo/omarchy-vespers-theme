@@ -12,6 +12,7 @@ import florence
 import incense
 import light
 import procession
+import radiance
 
 ROOT = Path(__file__).resolve().parents[1] / "backgrounds"
 FPS = 24
@@ -32,6 +33,8 @@ def prepare(scene, base):
     if scene in (3, 4):
         moves.append(light.lamp(scene, base))
     moves.append(light.illumination(scene, base))
+    if scene in (1, 2, 9):
+        moves.append(radiance.prepare(scene, base))
     if scene in fire.ROUTES:
         moves.append(fire.prepare(scene, base.shape[1] / 960))
     if scene in (2, 9):

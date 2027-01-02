@@ -8,6 +8,23 @@ import light
 import numpy as np
 from render import FPS, ROOT
 
+# Compare peak light to the settled frame, so a simple dawn exposure
+# cannot pass these checks without the shafts and illuminated glass.
+# Each region gives the cue name, time, bounds and minimum upper-quartile gain.
+RADIANCE = {
+    1: [("sanctuary rays", 5.65, (325, 245, 640, 424), 30), ("aisle", 5.65, (442, 474, 526, 507), 35)],
+    2: [
+        ("rose", 5, (437, 198, 523, 272), 55),
+        ("lancets", 5, (429, 295, 531, 372), 60),
+        ("projected light", 5, (391, 385, 510, 458), 45),
+    ],
+    9: [
+        ("sapphire", 4.95, (115, 200, 150, 328), 45),
+        ("amber", 4.95, (808, 200, 842, 328), 40),
+        ("vault rays", 4.95, (412, 100, 547, 340), 30),
+    ],
+}
+
 
 def verify(scene):
     (source,) = ROOT.glob(f"{scene}-*.webp")
@@ -49,6 +66,12 @@ def verify(scene):
             after = samples[round((at + 0.32) * FPS)]
             if after - before < 14:
                 raise ValueError(f"{video.name} missed the light at {(x, y)} near {at:.2f}s")
+
+    for cue, at, (left, top, right, bottom), minimum in RADIANCE.get(scene, []):
+        region = frames[:, top:bottom, left:right]
+        gain = region[round(at * FPS)].astype("f") - region[-1]
+        if np.percentile(gain, 75) < minimum:
+            raise ValueError(f"{video.name} missing {cue} at {at}s")
 
     last = subprocess.check_output(
         [
