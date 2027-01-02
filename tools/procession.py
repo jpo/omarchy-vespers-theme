@@ -7,6 +7,7 @@ in the masks and joint positions are measured from the top of that strip.
 from math import cos, pi, sin
 from pathlib import Path
 
+import actors
 import cv2
 import light
 import numpy as np
@@ -307,6 +308,7 @@ def nave(art):
 
     def animate(frame, t):
         frame[:] = aisle
+        actors.chase(frame[-500:],t)
         # A hound trots across the nave and slows to investigate. Front
         # and rear limbs alternate stance, with a quicker independent tail.
         u = ramp((t - 0.28) / 4.52)

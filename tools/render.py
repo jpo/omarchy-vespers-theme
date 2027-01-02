@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import braziers
+import chapel
 import cv2 as cv
 import figures
 import fire
@@ -11,6 +13,8 @@ import flight
 import florence
 import incense
 import light
+import outdoors
+import petals
 import procession
 import radiance
 
@@ -21,24 +25,36 @@ cv.setNumThreads(2)
 
 def prepare(scene, base):
     if scene == 6:
-        return [florence.prepare(base)]
+        return [florence.prepare(base), outdoors.prepare(scene, base)]
     moves = []
     if scene in (1, 5):
         moves.append(procession.prepare(scene, base))
     if scene in (7, 8):
         moves.append(figures.prepare(scene, base))
+    if scene == 4:
+        moves.append(chapel.prepare(base))
     moves.extend(incense.prepare(scene, base))
     if scene == 3:
         moves.append(light.cypress(base))
     if scene in (3, 4):
         moves.append(light.lamp(scene, base))
     moves.append(light.illumination(scene, base))
+    if scene == 4:
+        moves.append(chapel.reflection(base))
+    if scene == 3:
+        moves.append(outdoors.prepare(scene, base))
     if scene in (1, 2, 9):
         moves.append(radiance.prepare(scene, base))
     if scene in fire.ROUTES:
         moves.append(fire.prepare(scene, base.shape[1] / 960))
     if scene in (2, 9):
         moves.append(flight.prepare(scene, base))
+    if scene == 9:
+        moves.append(flight.feather)
+    if scene == 1:
+        moves.extend(braziers.joint(i) for i in range(2))
+    if scene == 2:
+        moves.append(petals.prepare(base))
     return moves
 
 

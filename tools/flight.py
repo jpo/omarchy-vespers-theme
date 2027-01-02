@@ -38,7 +38,8 @@ def dove(frame, x, y, r, phase, bank, heading, pitch, brightness):
         dy, dz = side * 0.44 * cos(elbow), 0.44 * sin(elbow)
         # Secondary feathers at the rear edge of the arm.
         paint(
-            [(0.18, 0, 0), (wrist, dy, dz), (wrist - 0.35, dy, dz + 0.06), (-0.32, 0, 0.04)], light * 0.87
+            [(0.18, 0, 0), (wrist, dy, dz), (wrist - 0.35, dy, dz + 0.06), (-0.32, 0, 0.04)],
+            light * 0.87,
         )
         for j in range(9):
             f = j / 8
@@ -73,14 +74,16 @@ def dove(frame, x, y, r, phase, bank, heading, pitch, brightness):
                 light * (0.78 + 0.09 * cos(3 * i)),
             )
         paint(
-            [(0.19, 0, 0), (wrist, dy, dz), (wrist - 0.17, dy * 1.1, dz * 1.07), (-0.12, 0, -0.02)], light
+            [(0.19, 0, 0), (wrist, dy, dz), (wrist - 0.17, dy * 1.1, dz * 1.07), (-0.12, 0, -0.02)],
+            light,
         )
 
     wing(-1, 0.73)
     for j in range(6):
         v = (j - 2.5) * 0.064
         paint(
-            [(-0.16, 0, 0.05), (-0.6, v, -0.03), (-0.57, v + 0.08, 0.01), (-0.21, 0, 0.09)], 0.69 + 0.04 * j
+            [(-0.16, 0, 0.05), (-0.6, v, -0.03), (-0.57, v + 0.08, 0.01), (-0.21, 0, 0.09)],
+            0.69 + 0.04 * j,
         )
     paint(
         [
@@ -179,3 +182,53 @@ def prepare(scene, base):
                 frame[:, b:] = before[:, b:]
 
     return animate
+
+
+def feather(frame, t, weight):
+    """A primary shed by the leading dove drifts out past the viewer."""
+    # The leading bird passes (429, 235) at 2.36 seconds.
+    age = t - 2.36
+    if not 0 < age < 4.3:
+        return
+    p = age / 4.3
+    a = age * 3.45
+    fall = 231 + 390 * p**1.62 - 5 * sin(2 * a)
+    sway = 418 + 86 * p + (22 + 51 * p) * sin(a)
+    span = 7 + 32 * p * p
+    tilt = 0.16 + 0.93 * cos(a) + p * 0.32
+    roll = sin(a + 0.6)
+    k = round(span * 3.5)
+    x, y = round(sway * 8 / 3), round(fall * 8 / 3)
+    if y - k >= len(frame):
+        return
+    patch = frame[y - k : y + k, x - k : x + k]
+    layer = patch.copy()
+
+    def pt(u, v):
+        v = v * (0.52 + 0.48 * roll) + 0.23 * u * u
+        return (
+            round(16 * (k + span * 8 / 3 * (u * cos(tilt) - v * sin(tilt)))),
+            round(16 * (k + span * 8 / 3 * (u * sin(tilt) + v * cos(tilt)))),
+        )
+
+    def stroke(a, b, rgb):
+        cv.line(layer, pt(*a), pt(*b), rgb, 1, cv.LINE_AA, 4)
+
+    # Separate barbs along a bowed rachis. The underside takes on the
+    # cooler reflected colour when the feather rolls away from the light.
+    for side in [-1, 1]:
+        for j in range(94):
+            u = j / 94
+            length = sin(u * 3.14159) ** 0.72 * (0.18 + 0.025 * side)
+            if j in (22, 23, 62, 78):
+                length *= 0.58
+            tone = 0.79 + 0.1 * roll + 0.08 * side + 0.04 * sin(j * 2.4)
+            stroke(
+                (u * 1.52 - 0.6, 0),
+                (u * 1.52 - 0.6 + 0.24 * length / 0.2, side * length),
+                (209 * tone, 239 * tone, 255 * tone),
+            )
+    for j in range(20):
+        stroke((j * 0.1 - 1, 0), (j * 0.1 - 0.9, 0), (192, 222, 242))
+    opacity = min(age * 5, 1) * 0.93
+    cv.addWeighted(layer, opacity, patch, 1 - opacity, 0, dst=patch)

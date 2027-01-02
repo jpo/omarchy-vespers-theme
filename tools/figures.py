@@ -6,6 +6,7 @@ painting. Split out only the moving parts, preserving the artist's brushwork.
 
 import math
 
+import actors
 import cv2 as cv
 import numpy as np
 
@@ -55,7 +56,9 @@ class Stage:
         self.canvas = self.plate.astype(np.float32)
         self.perform(t)
         # Dissolve the reconstruction seams after all gestures come to rest.
-        frame[self.region] = cv.addWeighted(self.canvas, weight, self.base, 1 - weight, 0, dtype=cv.CV_8U)
+        frame[self.region] = cv.addWeighted(
+            self.canvas, weight, self.base, 1 - weight, 0, dtype=cv.CV_8U
+        )
 
 
 def encounter(base):
@@ -72,6 +75,9 @@ def encounter(base):
         1008, 388, 1026, 421, 1020, 431, 1004, 441, 997, 422, 984, 419,
         981, 430, 972, 440, 963, 433, 960, 444,
     )
+    forearm = s.layer(
+        949, 421, 957, 419, 962, 425, 960, 439, 953, 445, 948, 451, 942, 451, 945, 444, 950, 438
+    )
     s.restore()
     dog_joint = ramp((451 - s.y) / 26) * ramp((s.x - 775) / 47)
     boy_joint = ramp((435 - s.y) / 39)
@@ -82,6 +88,9 @@ def encounter(base):
         alert = beat(t, 0.8, 2.6, 4.1) + 0.65 * beat(t, 4.2, 5, 6)
         s.turn(boy, (987, 429), -0.42 * reach, boy_joint)
         s.turn(dog, (814, 427), -0.44 * alert + 0.19 * reach, dog_joint)
+        toss = beat(t, 1.31, 1.91, 2.59)
+        s.turn(forearm, (956, 424), 1.63 * toss)
+        actors.fetch(s, t, -0.44 * alert + 0.19 * reach)
 
     s.perform = perform
     return s
@@ -158,10 +167,69 @@ def companions(base):
     sweep = torso * (1 + 2.9 * arm)
 
     def perform(t):
-        point = beat(t, -0.3, 1.8, 4.1) + 0.37 * beat(t, 3.5, 4.5, 5.9)
+        point = beat(t, -0.3, 1.8, 4.1) + 0.86 * beat(t, 3.5, 4.5, 5.9)
         nod = beat(t, 1, 2.7, 4.5) + 0.42 * beat(t, 4.1, 4.6, 5.4)
         s.turn(guide, (1246, 256), 0.122 * point, sweep)
         s.turn(friend, (1328, 304), -0.16 * nod, torso)
+
+    s.perform = perform
+    return s
+
+
+def choir(base):
+    s = Stage(base, (747, 191, 940, 381))
+    singer = s.layer(
+        845,
+        289,
+        851,
+        283,
+        849,
+        258,
+        858,
+        251,
+        875,
+        255,
+        882,
+        279,
+        892,
+        310,
+        891,
+        360,
+        842,
+        357,
+        843,
+        331,
+        823,
+        345,
+        810,
+        333,
+        809,
+        316,
+        802,
+        306,
+        809,
+        297,
+        827,
+        297,
+        838,
+        304,
+    )
+    s.restore()
+    arm = ramp((857 - s.x) / 28) * ramp((356 - s.y) / 17)
+    neck = ramp((294 - s.y) / 17)
+    body = ramp((352 - s.y) / 35)
+
+    def perform(t):
+        release = beat(t, 1.04, 1.88, 2.94)
+        follow = beat(t, 1.79, 2.96, 4.64)
+        s.turn(
+            singer,
+            (863, 303),
+            0.36 * release,
+            arm,
+            dx=6 * follow * body + 4 * follow * neck,
+            dy=-7 * follow * neck,
+        )
 
     s.perform = perform
     return s
@@ -232,12 +300,15 @@ def walker(base):
 
 
 def prepare(scene, base):
-    cast = {7: (encounter, lamplighter, hounds), 8: (companions, walker)}
+    cast = {7: (encounter, lamplighter, hounds), 8: (companions, walker, choir)}
     stages = [make(base[-500:]) for make in cast[scene]]
+    paper = actors.leaf(base[-500:]) if scene == 8 else None
 
     def animate(frame, t, weight):
         if weight > 0:
             for stage in stages:
                 stage.render(frame[-500:], t, weight)
+            if paper is not None:
+                actors.parchment(frame[-500:], paper, t, weight)
 
     return animate

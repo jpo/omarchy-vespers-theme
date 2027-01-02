@@ -3,6 +3,7 @@
 import itertools
 from pathlib import Path
 
+import braziers
 import cv2 as cv
 import light
 import numpy as np
@@ -131,6 +132,7 @@ def plume(base, clean, path, width, phase, start, scene):
     wave = along / (pad * 0.59) + phase
     sn, cs = np.sin(wave), np.cos(wave)
     delay = along / length * min(1.9, length / (scale * 43), 5.91 - start)
+    hand = {369: 0, 591: 1}.get(path[0][0]) if scene == 1 else None
     period = 1.12 + 0.17 * float(np.sin(phase))
 
     def move(frame, t, weight):
@@ -157,6 +159,10 @@ def plume(base, clean, path, width, phase, start, scene):
         density = cv.addWeighted(layer(p), 1 - mix, layer(p - 1), mix, 0)
         front = np.clip((t - start - delay) / 0.31, 0, 1)
         density *= front * front * (3 - 2 * front)
+        if hand is not None:
+            # Move only the vapour. The fluting stays fixed behind the arm.
+            _, _, (dx, dy) = braziers.pose(hand, t)
+            density = cv.warpAffine(density, np.float32([[1, 0, dx], [0, 1, dy]]), density.shape[::-1])
         cv.addWeighted(
             frame[roi], 1, scatter * density[:, :, None], weight, 0, dst=frame[roi], dtype=cv.CV_8U
         )

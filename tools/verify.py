@@ -12,16 +12,23 @@ from render import FPS, ROOT
 # cannot pass these checks without the shafts and illuminated glass.
 # Each region gives the cue name, time, bounds and minimum upper-quartile gain.
 RADIANCE = {
-    1: [("sanctuary rays", 5.65, (325, 245, 640, 424), 30), ("aisle", 5.65, (442, 474, 526, 507), 35)],
+    1: [
+        ("coffers", 5.4, (361, 3, 591, 96), 30),
+        ("altar light", 5.65, (445, 319, 511, 408), 30),
+        ("aisle", 5.65, (442, 474, 526, 507), 35),
+    ],
     2: [
         ("rose", 5, (437, 198, 523, 272), 55),
         ("lancets", 5, (429, 295, 531, 372), 60),
-        ("projected light", 5, (391, 385, 510, 458), 45),
+        ("projected rose", 5, (350, 488, 610, 538), 45),
     ],
     9: [
         ("sapphire", 4.95, (115, 200, 150, 328), 45),
         ("amber", 4.95, (808, 200, 842, 328), 40),
-        ("vault rays", 4.95, (412, 100, 547, 340), 30),
+        ("skylights", 4.95, (452, 14, 508, 245), 30),
+        ("capitals", 5, (202, 96, 233, 156), 35),
+        ("canopy fringe", 5.22, (450, 365, 510, 380), 28),
+        ("marble", 5, (395, 490, 565, 532), 35),
     ],
 }
 
