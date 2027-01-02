@@ -4,6 +4,8 @@ from math import cos, pi, sin
 
 import cv2 as cv
 import numpy as np
+import rosette
+from fire import ease
 
 
 def wing(texture, pigments):
@@ -54,14 +56,14 @@ def wing(texture, pigments):
     return plate
 
 
-def fly(frame, tile, x, y, radius, angle, phase):
+def fly(frame, tile, x, y, radius, angle, phase, birth, shadow):
     # Project each hinged wing from a tilted body plane. The far wing
     # shortens as the near one opens during a turn.
     k = round(radius * 1.55)
     x, y = round(x), round(y)
     if x + k <= 0 or y + k <= 0 or x - k >= frame.shape[1] or y - k >= frame.shape[0]:
         return
-    roll = 0.32 * sin(angle * 2 + 0.3)
+    roll = 0.38 * sin(angle * 2 + phase * 0.22) * birth
 
     def point(a, b):
         return np.float32(
@@ -73,7 +75,7 @@ def fly(frame, tile, x, y, radius, angle, phase):
 
     paint = np.zeros((2 * k, 2 * k, 4), np.uint8)
     for side in (-1, 1):
-        flap = 0.44 + 0.82 * sin(phase) + side * roll
+        flap = (0.39 + 0.78 * sin(phase) + side * roll) * birth + 1.43 * (1 - birth)
         span = point(side * cos(flap), -0.46 * sin(flap))
         mat = cv.getAffineTransform(
             np.float32([[0, 62], [100, 62], [0, 0]]), np.float32([point(0, 0), span, point(0, -0.56)])
@@ -100,38 +102,55 @@ def fly(frame, tile, x, y, radius, angle, phase):
     left, top = max(0, x - k), max(0, y - k)
     patch = frame[top : y + k, left : x + k]
     ink = paint[top - y + k : top - y + k + patch.shape[0], left - x + k : left - x + k + patch.shape[1]]
-    alpha = ink[:, :, 3].astype("f") / 265
+    alpha = ink[:, :, 3].astype("f") * (birth / 266)
+    if shadow:
+        # As a butterfly crosses the sandstone piers it first casts a
+        # cool, offset wing shadow, then a small coloured glint.
+        silhouette = cv.GaussianBlur(alpha, (0, 0), max(2, radius * 0.09))
+        dx = (1 if x > 1280 else -1) * 0.31 * radius
+        mask = cv.warpAffine(
+            silhouette, np.float32([[1, 0, dx], [0, 1, radius * 0.26]]), patch.shape[1::-1]
+        )
+        patch[:] = np.clip(
+            patch * (1 - shadow * 0.61 * mask[:, :, None])
+            + shadow * cv.GaussianBlur(ink[:, :, :3].astype("f"), (0, 0), radius * 0.18) * 0.32,
+            0,
+            255,
+        )
     cv.blendLinear(patch, ink[:, :, :3], 1 - alpha, alpha, dst=patch)
 
 
 def prepare(base):
-    glass = cv.cvtColor(base[575:639, 1263:1308], cv.COLOR_BGR2GRAY)
+    unfold, panes = rosette.paint(base)
+    # Pigments echo the three donor panes as the shards unfold into wings.
     flights = [
-        (2.28, 3.56, 1, [(52, 102, 229), (79, 181, 255), (49, 77, 185)]),
-        (2.74, 3.69, -1, [(217, 143, 72), (242, 202, 117), (180, 93, 51)]),
-        (3.27, 3.16, 1, [(61, 165, 248), (92, 207, 253), (54, 79, 189)]),
+        (14, 3.27, 1, [(59, 79, 241), (112, 148, 254), (54, 64, 187)]),
+        (9, 3.05, -1, [(239, 155, 66), (249, 220, 144), (193, 106, 43)]),
+        (1, 2.81, 1, [(61, 165, 248), (92, 207, 253), (54, 79, 189)]),
     ]
-    wings = [wing(glass, row[-1]) for row in flights]
+    wings = [wing(panes[i], palette) for i, _, _, palette in flights]
 
     def move(frame, t, weight):
-        for i, (start, duration, side, _) in enumerate(flights):
-            p = (t - start) / duration
+        unfold(frame, t)
+        for j, (i, duration, side, _) in enumerate(flights):
+            age = t - rosette.RELEASE[i]
+            p = age / duration
             if not 0 < p < 1:
                 continue
-            phase = 2 * pi * ((4.2 - i * 0.22) * p * duration - 0.85 * p * p)
-            # A shallow swoop out of the window, then lift past the camera.
-            x = 480 + side * (15 + 146 * p + 415 * p**3 + 36 * sin(8 * p + i))
-            y = 233 + (31 if i == 2 else -22) + sin(p * 10 + i) * 43 * p + sin(phase) * 3
-            y += (185 if i == 2 else -153) * p**1.6
-            r = (5 + (32 if i == 1 else 26) * p * p) * min(1, p * 16)
-            fly(
-                frame,
-                wings[i],
-                x * 8 / 3,
-                y * 8 / 3,
-                r * 8 / 3,
-                side * (0.88 + 0.42 * sin(8 * p + i) + i * 0.26),
-                phase,
-            )
+            birth = ease(age / 0.39)
+            angle = (i + 0.5) * pi / 8
+            # Preserve the source petal's location while it folds up.
+            cx, cy = rosette.project(i, t, 1).mean(axis=0) * 0.375
+            phase = 2 * pi * ((4.35 - j * 0.29) * age - 1.07 * p * p) + 1.31
+            drift = (205 * p + 389 * p**3 + 47 * sin(10 * p) * p) * birth
+            x = 480 + cx + side * drift
+            swoop = [-91 * sin(p * 4.32), 172 * p**1.31 + 54 * p * sin(9 * p), 148 * sin(2.58 * p)][j]
+            y = 237 + cy + birth * (swoop + 3.7 * sin(phase) + 19 * sin(10 * p + j) * p)
+            r = (16 + 44 * p * p) * (1 - 0.16 * j)
+            bank = side * (1.29 + 0.6 * sin(7 * p + j) + 0.27 * j)
+            heading = (angle + pi * 0.5 - (2 * pi if i > 8 else 0)) * (1 - birth) + bank * birth
+            dx = abs(x - 480)
+            shadow = max(max(0, 1 - abs(dx - pier) / 35) for pier in [115, 181, 275, 379])
+            fly(frame, wings[j], x * 8 / 3, y * 8 / 3, r * 8 / 3, heading, phase, birth, shadow)
 
     return move

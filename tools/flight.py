@@ -157,6 +157,13 @@ def prepare(scene, base):
                 radius = size * (0.86 + 0.2 * cos(tau * p))
                 value = 74 + 101 * exp(-(((p - 0.24) / 0.14) ** 2)) + 55 * p
                 pitch = -0.68 * cos(3.5 * p)
+                # The leader climbs away and the last dove ducks beneath
+                # the opening glass, banking out of its path to the left.
+                surge = (t - (2.33 + i * .31)) / .69
+                bend = (-48,22,82)[i] * exp(-surge**2)
+                y += bend
+                pitch += .016 * bend * surge
+                value += 48 * exp(-((t-3.04)/.72)**2)
             else:
                 y = height - 174 * p + 26 * sin(tau * p)
                 radius = size * (1.32 - 0.84 * p)

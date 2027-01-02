@@ -1,11 +1,13 @@
 """Check the encoded intro files, including local exposure at each light cue."""
 
+import itertools
 import json
 import subprocess
 
 import cv2 as cv
 import light
 import numpy as np
+import pendants
 from render import FPS, ROOT
 
 # Compare peak light to the settled frame, so a simple dawn exposure
@@ -18,11 +20,19 @@ RADIANCE = {
         ("aisle", 5.65, (442, 474, 526, 507), 35),
     ],
     2: [
+        ("open petals", 3.5, (450, 216, 510, 257), 115),
         ("rose", 5, (437, 198, 523, 272), 55),
         ("lancets", 5, (429, 295, 531, 372), 60),
         ("projected rose", 5, (350, 488, 610, 538), 45),
     ],
+    3: [
+        ("courtyard sun", 5, (55, 135, 115, 427), 40),
+        ("wet pavement", 5, (465, 446, 628, 529), 28),
+    ],
+    4: [("reflected sun", 5.2, (452, 481, 521, 539), 30)],
+    6: [("sunset", 2.6, (362, 148, 470, 227), 14)],
     9: [
+        ("branching shafts", 4.95, (276, 22, 372, 204), 35),
         ("sapphire", 4.95, (115, 200, 150, 328), 45),
         ("amber", 4.95, (808, 200, 842, 328), 40),
         ("skylights", 4.95, (452, 14, 508, 245), 30),
@@ -57,6 +67,11 @@ def verify(scene):
         [*decode, "scale=960:540:flags=area", "-pix_fmt", "gray", "-f", "rawvideo", "-"]
     )
     frames = np.frombuffer(raw, np.uint8).reshape(7 * FPS, 540, 960)
+    # Four held frames give the wallpaper player a still handoff. Allow
+    # codec noise, but reject a visible jump or a full-frame flash.
+    changes = np.array([cv.norm(a, b, cv.NORM_L1) / a.size for a, b in itertools.pairwise(frames)])
+    if changes.max() > 5 or changes[-3:].max() > 0.25:
+        raise ValueError(f"{video.name} has a frame jump or an unsettled ending")
     if scene == 6:
         # Ignore both the moving sky and the brightest water reflections.
         # A single pool of light must not stand in for an entire district.
@@ -68,9 +83,17 @@ def verify(scene):
     else:
         for x, y, _, at in light.WICKS[scene]:
             x, y = round(x), round(y)
-            samples = frames[:, y - 1 : y + 2, x - 1 : x + 2].mean(axis=(1, 2))
-            before = samples[round(max(0, at - 0.35) * FPS)]
-            after = samples[round((at + 0.32) * FPS)]
+
+            def sample(sec, x=x, y=y):
+                index = round(sec * FPS)
+                if (scene == 7 and 420 <= x <= 479 and 350 <= y <= 390) or (
+                    scene == 1 and 450 <= x <= 513 and 250 <= y <= 334
+                ):
+                    x += round(pendants.offset(scene, y * 8 / 3, index / FPS) * 3 / 8)
+                return frames[index, y - 1 : y + 2, x - 1 : x + 2].mean()
+
+            before = sample(max(0, at - 0.35))
+            after = sample(at + 0.32)
             if after - before < 14:
                 raise ValueError(f"{video.name} missed the light at {(x, y)} near {at:.2f}s")
 

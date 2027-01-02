@@ -182,6 +182,8 @@ def gilding(x, y, stone):
 
 
 def rose(x, y, glass):
+    import rosette
+
     # Project the rose onto the polished aisle. Invert it vertically and
     # widen the image towards the camera. Preserve the wheel's stone spokes.
     plane = np.s_[474:540, 202:758]
@@ -194,104 +196,28 @@ def rose(x, y, glass):
         p = ease((t - 2.1) / 3.5)
         u = dx / (2.5 + p * 1.65) / lens + 19 * (1 - p)
         v = (f + 13 - 24 * p) / (0.55 + 0.26 * p) / lens
-        cast = cv.remap(texture, 46 + u, 46 - v, cv.INTER_LINEAR)
-        cast *= smooth((46 - np.hypot(u, v)) / 4)[:, :, None]
+        cast = cv.remap(rosette.projected(texture, t), 80 + u, 80 - v, cv.INTER_LINEAR)
+        cast *= smooth((78 - np.hypot(u, v)) / 4)[:, :, None]
         out = np.zeros_like(glass)
         out[plane] = cast * 1.04 + cv.GaussianBlur(cast, (0, 0), 8) * 0.31
         out[plane] *= smooth((147 + np.maximum(0, f + 2) * 3 - abs(dx)) / 8)[:, :, None]
+        out[plane] *= smooth((f + 30) / 10)[:, :, None]
         return out * ease((t - 2.18) / 1.21)
 
     return light
 
 
 def tree(x, y, glass, stone):
-    """Two banks of stained glass refract across the fluted trunks."""
-    u = abs(x - 480)
-    wall = np.zeros_like(x)
-    depth = np.zeros_like(x)
-    for i, (cx, r, top, bottom) in enumerate(
-        [
-            (286, 24, 135, 512),
-            (190, 19, 223, 491),
-            (143, 13, 276, 485),
-            (87, 12, 271, 470),
-            (67, 7, 308, 469),
-        ]
-    ):
-        a = (u - cx) / r
-        face = smooth((1 - abs(a)) * 8) * smooth((y - top) / 13) * smooth((bottom - y) / 6)
-        wall += face * (0.48 + 0.52 * smooth((a + 1) * 0.68))
-        depth += face * (i * 0.4 + np.arcsin(np.clip(a, -1, 1)) * 0.28)
-    wall *= 0.41 + 0.79 * smooth((stone - 38) / 95)
-    floor = smooth((y - 480) / 6) * smooth((118 + (y - 480) * 2.24 - u) / 21)
-    canopy = polygon(
-        [(445, 347), (480, 324), (516, 347), (510, 373), (494, 379), (462, 379), (448, 369)], 1
-    )
-    cross = polygon(
-        [
-            (465, 392),
-            (477, 392),
-            (480, 386),
-            (483, 392),
-            (496, 392),
-            (496, 397),
-            (483, 397),
-            (482, 424),
-            (478, 424),
-            (477, 397),
-            (465, 397),
-        ],
-        0.65,
-    )
-    # Suspended canopy casts an umbra under the central skylight.
-    shadow = smooth((y - 349) / 14) * smooth((30 + (y - 349) * 0.19 - u) / 12)
-    occlusion = (1 - canopy) * (1 - cross) * (1 - 0.92 * shadow)
-    panes = cv.GaussianBlur(glass, (0, 0), 1.25)
+    from basilica import forest
 
-    def light(t):
-        p = ease((t - 1.25) / 4.8)
-        z = y + 0.59 * u - 57 * p + depth * 25
-        mx = np.where(x < 480, 132, 827) + 14 * np.sin(depth * 3.7 + u * 0.019 + p * 2)
-        stained = cv.remap(panes, mx.astype("f"), z - 104, cv.INTER_LINEAR)
-        a = smooth((t - 1.68 - (300 - u) * 0.005 - (x > 480) * 0.42) / 0.87)
-        wall_light = stained * (wall * a * 1.85)[:, :, None]
-        # The complementary colours touch on the aisle beneath the cross.
-        for side, cx in [(-1, 134), (1, 827)]:
-            v = (x - 480) * side
-            ref = cv.remap(
-                panes,
-                cx + (v - 173 + 157 * p) / (3.1 + (y - 480).clip(0) * 0.045),
-                390 - (y - 480) * 4.25,
-                cv.INTER_LINEAR,
-            )
-            wall_light += ref * (floor * ease((t - 2.55) / 1.36) * 1.31)[:, :, None]
-        beam = np.zeros_like(x)
-        for i, (h, r) in enumerate([(16, 16), (79, 12), (118, 10)]):
-            d = y - h
-            reach = smooth((t - 2.52 - 0.38 * i - 0.0032 * d) / 0.93)
-            b = u / (r + 0.17 * np.maximum(d, 0))
-            shaft = np.exp(-(b**2)) * (0.83 + 0.17 * np.cos(15 * b + p * 5))
-            beam += reach * (
-                shaft * smooth((d + 5) / 13) * 0.39 + np.exp(-((d / 12) ** 2) - (u / r) ** 2)
-            )
-        # The gilded medallions on the capitals take the light in pairs.
-        # Each one sends a narrow shaft into the haze above the altar.
-        for i, (a, h) in enumerate([(78, 263), (171, 209), (261, 124)]):
-            path = 1 - u / a
-            width = 11 + 23 * path.clip(0, 1)
-            v = (y - h - (397 - h) * path) / width
-            shafts = np.exp(-(v**2)) * (0.72 + 0.17 * np.cos(v * 7) + 0.11 * np.cos(v * 20))
-            glow = np.exp(-(((u - a) / 15) ** 2) - ((y - h) / 22) ** 2)
-            beam += (glow + shafts * smooth((path + 0.04) / 0.19) * smooth(u / 37) * 0.51) * smooth(
-                (t - 3.42 - i * 0.32 - path.clip(0, 1) * 0.58) / 0.55
-            )
-        beam *= occlusion * smooth((471 - y) / 27)
-        return wall_light + color(beam, (119, 171, 199))
-
-    return light
+    return forest(x, y, glass, stone)
 
 
 def fringe():
+    from basilica import motes
+
+    drift = motes()
+
     # Pairs of pendant lights on the curved fringe kindle from the crown
     # towards the centre. They hang in front of the beams and above the cross.
     y, x = np.indices((150, 240), "f")
@@ -305,6 +231,7 @@ def fringe():
             bulbs.append((4.12 + i * 0.072, np.exp(-r / 12) * 1.6 + np.exp(-r / 171) * 0.36))
 
     def illuminate(frame, t, fade):
+        drift(frame, t, fade)
         tile = frame[920:1070, 1160:1400]
         power = sum(ease((t - at) / 0.24) * shape for at, shape in bulbs)
         cv.addWeighted(tile, 1, color(power, (87, 138, 165)), fade, 0, dst=tile, dtype=cv.CV_8U)

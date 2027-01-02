@@ -521,7 +521,12 @@ def cypress(base):
     u = np.clip(1 - y / 790, 0, 1) * np.clip(np.minimum(x, 166 - x) / 30, 0, 1)
 
     def move(frame, t, weight):
-        bend = u * weight * (8 * np.sin(y * 0.008 + t * 3) + 3 * np.sin(y * 0.024 + t * 5))
+        gust = fire.ease(t / 1.2) * fire.ease((4.7 - t) / 2.1)
+        bend = (
+            u
+            * weight
+            * ((5 + 3 * gust) * np.sin(y * 0.008 + t * 3) + 3 * np.sin(y * 0.024 + t * 5) - 12 * gust)
+        )
         frame[sl] = cv.remap(frame[sl], x + bend, y, cv.INTER_CUBIC)
 
     return move

@@ -112,7 +112,9 @@ def lamplighter(base):
 
     def perform(t):
         reach = beat(t, -0.8, 1.9, 4.5) + 0.4 * beat(t, 3.9, 4.7, 6)
-        s.turn(rod, (1274, 320), -0.105 * reach)
+        # Hide the painted pole while the moving taper is in his grip.
+        taper = beat(t, 0.12, 0.62, 3.28) if t < 0.62 else ramp((3.28 - t) / 0.92)
+        s.turn(rod * (1 - taper), (1274, 320), -0.105 * reach)
         s.turn(base_rod, (1289, 336), -0.105 * reach)
         s.turn(man, (1274, 320), -0.105 * reach, waist)
 
@@ -146,30 +148,129 @@ def hounds(base):
     return s
 
 
+def glance(stage, outline, centre):
+    """Turn the painted profile across the face as the letter passes."""
+    head = stage.layer(*outline)
+    x = stage.x - centre
+    z = np.sqrt(np.maximum(0, 1 - (x / 16) ** 2))
+    y = stage.y - float(stage.origin[1])
+    cx = centre - float(stage.origin[0])
+    side = 1 if centre == 865 else -1
+    mirror = cv.remap(head, cx - x, y, cv.INTER_LINEAR)
+
+    def turn(pivot, direction, tilt, dx=0, dy=0):
+        # Features sweep around the rounded skull, pinned at both ears.
+        direction = float(direction)
+        if 0 < direction < 1:
+            front = cv.remap(head, cx + x - side * z * 11 * direction, y, cv.INTER_LINEAR)
+            back = cv.remap(mirror, cx + x + side * z * 11 * (1 - direction), y, cv.INTER_LINEAR)
+            mix = ramp((direction - 0.33) / 0.34)
+            face = cv.addWeighted(front, 1 - mix, back, mix, 0)
+        else:
+            face = mirror if direction else head
+        stage.turn(face, pivot, tilt, dx=dx, dy=dy)
+
+    return turn
+
+
 def companions(base):
-    s = Stage(base, (1140, 152, 1388, 395))
+    s = Stage(base, (1110, 152, 1388, 395))
     guide = s.layer(
-        1175, 267, 1184, 261, 1198, 258, 1207, 251, 1216, 249, 1236, 241,
-        1240, 235, 1248, 235, 1246, 228, 1254, 215, 1267, 216, 1272, 225,
-        1266, 239, 1279, 251, 1279, 284, 1265, 294, 1276, 326, 1275, 350,
-        1226, 347, 1224, 325, 1236, 271, 1208, 276, 1203, 266, 1190, 266,
-        1177, 273,
+        1236,
+        247,
+        1248,
+        235,
+        1265,
+        239,
+        1279,
+        251,
+        1279,
+        284,
+        1265,
+        294,
+        1276,
+        326,
+        1275,
+        350,
+        1226,
+        347,
+        1224,
+        325,
+        1236,
+        271,
+    )
+    look = glance(
+        s, (1243, 233, 1244, 225, 1254, 214, 1267, 216, 1272, 225, 1266, 240, 1256, 243), 1257
+    )
+    sleeve = s.layer(
+        1175,
+        267,
+        1184,
+        261,
+        1198,
+        258,
+        1207,
+        251,
+        1216,
+        249,
+        1237,
+        240,
+        1245,
+        253,
+        1236,
+        270,
+        1208,
+        276,
+        1203,
+        266,
+        1190,
+        266,
+        1177,
+        273,
     )
     friend = s.layer(
-        1292, 320, 1294, 273, 1306, 246, 1317, 241, 1311, 227, 1320, 217,
-        1335, 220, 1340, 228, 1332, 244, 1343, 250, 1351, 279, 1348, 299,
-        1359, 330, 1301, 337,
+        1292,
+        320,
+        1294,
+        273,
+        1306,
+        246,
+        1317,
+        241,
+        1311,
+        227,
+        1320,
+        217,
+        1335,
+        220,
+        1340,
+        228,
+        1332,
+        244,
+        1343,
+        250,
+        1351,
+        279,
+        1348,
+        299,
+        1359,
+        330,
+        1301,
+        337,
     )
     s.restore()
     torso = ramp((343 - s.y) / 58)
-    arm = ramp((1246 - s.x) / 35) * ramp((310 - s.y) / 30)
-    # Keep the extended wrist and forearm together as the elbow straightens.
-    sweep = torso * (1 + 2.9 * arm)
 
     def perform(t):
-        point = beat(t, -0.3, 1.8, 4.1) + 0.86 * beat(t, 3.5, 4.5, 5.9)
-        nod = beat(t, 1, 2.7, 4.5) + 0.42 * beat(t, 4.1, 4.6, 5.4)
-        s.turn(guide, (1246, 256), 0.122 * point, sweep)
+        # She sees the letter, reaches into its path and recoils a little
+        # at contact. Her gaze drops to the seal, then returns to the sender.
+        reach = beat(t, 3.31, 4.46, 5.14)
+        nod = beat(t, 1, 2.7, 4.5) + 0.68 * beat(t, 4.1, 4.93, 6.41)
+        look_left = ramp((t - 2.44) / 0.49) * ramp((6.52 - t) / 0.48)
+        incline = 0.52 * beat(t, 2.23, 3.5, 4.55) - 0.51 * beat(t, 4.46, 5.12, 5.72)
+        s.turn(guide, (1246, 315), -0.092 * reach, torso)
+        s.turn(sleeve, (1246, 256), actors.catch(t) + 0.18 * beat(t, 0, 1.86, 3.13))
+        look((1252, 241), look_left, incline, dx=-6 * reach)
         s.turn(friend, (1328, 304), -0.16 * nod, torso)
 
     s.perform = perform
@@ -177,18 +278,14 @@ def companions(base):
 
 
 def choir(base):
-    s = Stage(base, (747, 191, 940, 381))
+    s = Stage(base, (730, 181, 940, 381))
     singer = s.layer(
         845,
         289,
-        851,
+        854,
         283,
-        849,
-        258,
-        858,
-        251,
         875,
-        255,
+        278,
         882,
         279,
         892,
@@ -197,6 +294,13 @@ def choir(base):
         360,
         842,
         357,
+        843,
+        331,
+        846,
+        306,
+    )
+    look = glance(s, (848, 260, 858, 251, 875, 255, 882, 272, 879, 281, 861, 287, 850, 276), 865)
+    arm = s.layer(
         843,
         331,
         823,
@@ -213,23 +317,45 @@ def choir(base):
         297,
         838,
         304,
+        849,
+        288,
+        861,
+        292,
+        866,
+        306,
     )
     s.restore()
-    arm = ramp((857 - s.x) / 28) * ramp((356 - s.y) / 17)
-    neck = ramp((294 - s.y) / 17)
-    body = ramp((352 - s.y) / 35)
+    # Continue the other boy's tunic and the edge of the dark doorway
+    # behind the lifted sleeve using adjacent strips from the painting.
+    x, y = s.x, s.y
+    behind = (x >= 802) & (y > 291) & (x < 858) & (y <= 351)
+    cloth = cv.remap(base, 1595 - x, y, cv.INTER_LINEAR) * 0.59
+    post = cv.remap(base, x, 243 + y % 16, cv.INTER_LINEAR) * 0.57
+    door = cv.remap(base, x + 98, y, cv.INTER_LINEAR)
+    cloak = cv.remap(base, x, 361 + y % 8, cv.INTER_LINEAR) * 0.76
+    fill = np.where((x < 816)[:, :, None], cloth, post)
+    fill = np.where((x > 826)[:, :, None], door, fill)
+    fill = np.where(((x > 838) & (y > 322))[:, :, None], cloak, fill)
+    blend = cv.GaussianBlur(behind.astype("f"), (7, 7), 1.4)[:, :, None]
+    s.plate = np.clip(s.plate * (1 - blend) + fill * blend, 0, 255)
+    s.plate[y >= 348] = s.base[y >= 348]
+    singer[:, :, 3] *= ramp((360 - y) / 11)
+    singer[:, :, :3] *= ramp((360 - y) / 11)[:, :, None]
+    body = ramp((348 - s.y) / 45)
 
     def perform(t):
-        release = beat(t, 1.04, 1.88, 2.94)
-        follow = beat(t, 1.79, 2.96, 4.64)
+        # Reach for the tail of the sheet slightly too late.
+        release = beat(t, 1.12, 1.84, 2.78)
+        follow = beat(t, 1.24, 2.12, 3.22)
+        look_right = ramp((t - 2.77) / 0.31) * ramp((6.52 - t) / 0.47)
+        turn = 0.69 * beat(t, 1.32, 2.58, 3.04) - 0.57 * beat(t, 2.93, 3.47, 4.92)
+        turn += 0.17 * beat(t, 5.22, 5.57, 6)
+        dx = -7 * follow + 5 * look_right
+        s.turn(singer, (863, 338), -0.11 * follow, body, dx=dx * body)
         s.turn(
-            singer,
-            (863, 303),
-            0.36 * release,
-            arm,
-            dx=6 * follow * body + 4 * follow * neck,
-            dy=-7 * follow * neck,
+            arm, (857, 300), 0.98 * release - 0.36 * beat(t, 2.9, 4.55, 6.28), dx=dx - 4 * follow
         )
+        look((863, 283), look_right, turn, dx=dx - 6 * follow, dy=-2 * follow)
 
     s.perform = perform
     return s
@@ -307,8 +433,8 @@ def prepare(scene, base):
     def animate(frame, t, weight):
         if weight > 0:
             for stage in stages:
-                stage.render(frame[-500:], t, weight)
+                stage.render(frame[-500:], t, weight if scene==7 else ramp((6.79-t)/.54))
             if paper is not None:
-                actors.parchment(frame[-500:], paper, t, weight)
+                actors.parchment(frame, paper, t, weight)
 
     return animate

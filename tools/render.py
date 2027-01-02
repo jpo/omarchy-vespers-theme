@@ -11,12 +11,15 @@ import figures
 import fire
 import flight
 import florence
+import gilt
 import incense
 import light
 import outdoors
+import pendants
 import petals
 import procession
 import radiance
+import shower
 
 ROOT = Path(__file__).resolve().parents[1] / "backgrounds"
 FPS = 24
@@ -33,6 +36,8 @@ def prepare(scene, base):
         moves.append(figures.prepare(scene, base))
     if scene == 4:
         moves.append(chapel.prepare(base))
+    if scene == 1:
+        moves.extend(gilt.saint(base, i) for i in range(2))
     moves.extend(incense.prepare(scene, base))
     if scene == 3:
         moves.append(light.cypress(base))
@@ -42,6 +47,7 @@ def prepare(scene, base):
     if scene == 4:
         moves.append(chapel.reflection(base))
     if scene == 3:
+        moves.append(shower.prepare(base))
         moves.append(outdoors.prepare(scene, base))
     if scene in (1, 2, 9):
         moves.append(radiance.prepare(scene, base))
@@ -55,6 +61,12 @@ def prepare(scene, base):
         moves.extend(braziers.joint(i) for i in range(2))
     if scene == 2:
         moves.append(petals.prepare(base))
+    if scene in (1, 7):
+        moves.append(pendants.prepare(scene, base))
+    if scene == 7:
+        moves.append(pendants.taper)
+    if scene == 1:
+        moves.append(gilt.leaf(base))
     return moves
 
 

@@ -5,7 +5,7 @@ from math import cos, sin, tau
 
 import cv2 as cv
 import numpy as np
-from arno import _WATER
+from arno import _WATER, keel
 
 
 def _boat(base):
@@ -24,9 +24,7 @@ def _boat(base):
 
     def move(frame, t, weight):
         # Slip from behind the boughs, then turn in towards the near bank.
-        beat = tau * 0.68 * t
-        x = 2090 - 104 * t - 2 * sin(beat)
-        y = 460 - 16 * t + 3.1 * max(0, t - 3.75) ** 3 + 0.7 * cos(beat)
+        x, y, beat, slope = keel(t)
         if x < 1220 or y > 520 or weight <= 0:
             return
         left, top = round(x) - 58, round(y) - 50
@@ -36,7 +34,6 @@ def _boat(base):
         dx, dy = xx + round(x) - x, yy + round(y) - y
         # The V spreads astern. Inside it the wash scatters the reflected
         # lamps, then smooths out into the untouched river.
-        slope = 0.153 - 0.09 * max(0, t - 3.75) ** 2
         wake = np.maximum(0, dx + 31)
         cross = dy - dx * slope
         splash = np.exp(-((np.abs(cross) - 0.138 * wake) ** 2) / 3.4)

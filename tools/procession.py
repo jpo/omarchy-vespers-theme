@@ -138,7 +138,7 @@ def vespers(art):
         for i, (f, cx, foot) in enumerate(zip(clergy, (1005, 1056, 1096), (493, 496, 501))):
             # Approach along the floor's vanishing lines. A different last
             # footfall for each cleric prevents the procession marching in lockstep.
-            remaining = max(0.0, (5.25 + 0.45 * i) - t)
+            remaining = max(0.0, (4.06 + 0.21 * i) - t)
             travel = remaining**2 / (remaining + 0.65)
             depth = 1 / (1 - 0.044 * travel)
             dx = (cx - 1280) * (depth - 1)
@@ -146,12 +146,19 @@ def vespers(art):
             phase = 2 * pi * (0.74 + 0.045 * i) * travel + i * 1.9
             moving = ramp(remaining / 0.65)
             lean = 3.5 * moving * sin(phase)
-            nod = 5 * cue(t - 0.18 * i, 4.8, 5.6, 5.8, 6.8)
+            # Each worshipper plants a foot, sinks onto one knee and
+            # rises again before the still. The hem spreads on the floor.
+            kneel = cue(t, 4.23 + 0.17 * i, 5.15 + 0.17 * i, 5.83 + 0.07 * i, 6.74)
+            nod = 6 * cue(t, 4.51 + 0.18 * i, 5.44 + 0.12 * i, 5.92, 6.69)
             # Soft directional contact shadows travel with each bearer.
             rx, ry = f.x - cx - dx, f.y - foot - dy
             shade = np.exp(-(((rx + 0.75 * ry) / (24 * depth)) ** 2) - (np.maximum(-ry, 0) / 6) ** 2)
             frame[f.rect][:] = frame[f.rect] * (1 - 0.38 * shade[..., None])
             x, y = rx / depth, ry / depth
+            folds = ramp((y + 34) / 32)
+            y -= kneel * (34 - 31 * folds)
+            x = (x - kneel * (3.7 * folds - 3 * (1 - folds))) / (1 + 0.26 * kneel * folds)
+            x += 1.6 * kneel * folds * np.sin(0.33 * y + x * 0.17)
             hem = ramp((y + 55) / 50)
             head = ramp((-y - 57) / 33)
             x -= lean * (1 - hem) + 3.7 * moving * hem * sin(phase - 1.4)
@@ -170,6 +177,11 @@ def prepare(scene, base):
             return
         strip = frame[920:]
         render(strip, t)
+        if scene == 1:
+            weight = ramp((6.8 - t) / 0.2)
+        elif scene == 5:
+            # Let the hound finish looking back before restoring the still.
+            weight = ramp((6.8 - t) / 0.61)
         if weight < 1:
             cv2.addWeighted(strip, weight, art, 1 - weight, 0, dst=strip)
 
@@ -191,13 +203,19 @@ def nave(art):
         37,
     )
     # Continue the runner under the dog using the adjacent woven pattern.
-    carpet = cv2.remap(art, dog.x - 96, dog.y, cv2.INTER_LINEAR)
+    carpet = cv2.remap(
+        art, np.maximum(dog.x - 126, 1714 + (dog.x - 1812) * 0.5), dog.y, cv2.INTER_LINEAR
+    )
     # The runner's gold edging runs diagonally across the dog's path.
     edge = dog.x - (1834 + 0.81 * (dog.y - 400))
     mosaic = cv2.remap(art, dog.x - 58, dog.y - 60, cv2.INTER_LINEAR)
     runner = ramp((dog.y - 393) / 9) * ramp((10 - edge) / 9)
     blend(mosaic, carpet, runner[..., None])
-    dog.clear(aisle, mosaic)
+    # Include the painted contact shadow and the pale tips of the tail.
+    occluded = cv2.dilate(dog.mask, np.ones((9, 9), np.uint8))
+    cv2.ellipse(occluded, (1860 - dog.x0, 456 - dog.y0), (63, 12), 0, 0, 360, 255, -1)
+    blend(aisle[dog.rect], mosaic, cv2.GaussianBlur(occluded, (11, 11), 1.8)[..., None] / 255.0)
+
     # Foreground coat, legs and two canes occlude the moving dog.
     occlusion = np.zeros(art.shape[:2], np.uint8)
     for outline in [
@@ -221,6 +239,28 @@ def nave(art):
         ],
     )
     elder.clear(aisle)
+    boot = Figure(
+        art,
+        [
+            1589, 425, 1609, 432, 1594, 452, 1574, 469, 1578, 477, 1570, 485,
+            1549, 466, 1556, 460, 1564, 464,
+        ],
+        40,
+    )
+    # Continue the diamond paving from one repeat to the left.
+    paving = cv2.remap(art, boot.x - 77, boot.y, cv2.INTER_LINEAR)
+    boot.clear(aisle, paving)
+    # Preserve the ear and snout separately to turn the dog's head
+    # toward the child while his paws brace against the floor.
+    muzzle = Figure(
+        art,
+        [
+            1874, 420, 1884, 405, 1896, 402, 1907, 408, 1916, 417, 1914, 426,
+            1904, 428, 1893, 425, 1887, 435, 1878, 431,
+        ],
+        38,
+    )
+    snip = ramp((dog.x - 1876) / 7) * ramp((435 - dog.y) / 7)
     foreground = aisle[front].copy()
     priest = Figure(
         art,
@@ -294,44 +334,71 @@ def nave(art):
         2.8,
     )
     patch = cv2.imread(str(Path(__file__).with_name("plates") / "5.png"))[920:, :800]
-    mask = np.any(patch,axis=2)
-    aisle[:,:800][mask] = patch[mask]
+    mask = np.any(patch, axis=2)
+    aisle[:, :800][mask] = patch[mask]
     # Only lift the hot orange fire here. The cool smoke is emitted from
     # its own path after the flames have caught.
     b, _, r = cv2.split(torches.paint.astype(np.float32))
-    flame = ramp((r-b-13)/35)*ramp((torches.y-150)/27)*ramp((258-torches.y)/8)
-    emission = np.maximum(0,torches.paint.astype(np.float32)-aisle[torches.rect])*flame[...,None]
-    ignition = light.ignition(5,167,438)
+    flame = ramp((r - b - 13) / 35) * ramp((torches.y - 150) / 27) * ramp((258 - torches.y) / 8)
+    emission = np.maximum(0, torches.paint.astype(np.float32) - aisle[torches.rect]) * flame[..., None]
+    ignition = light.ignition(5, 167, 438)
     x, y = torches.x, torches.y
     left = ramp((462 - x) / 10)
     smoke = ramp((245 - y) / 104)
+    py, px = np.mgrid[74:520, 850:2130].astype("f")
+    across = px - 1280 - 0.73 * (py - 333)
+    pool = np.exp(-((across / 326) ** 2) - ((py - 362) / 138) ** 2)
+    pool *= ramp((px - 850) / 95) * ramp((py - 74) / 126)
+    pool = pool[:, :, None] * np.float32([0.38, 0.84, 1.23])
 
     def animate(frame, t):
         frame[:] = aisle
-        actors.chase(frame[-500:],t)
-        # A hound trots across the nave and slows to investigate. Front
-        # and rear limbs alternate stance, with a quicker independent tail.
-        u = ramp((t - 0.28) / 4.52)
-        distance = 400 * (1 - u)
+        # The hound waits for the ball to pass him, accelerates, then
+        # braces with both paws and slides past the end of his last stride.
+        u = ramp((t - 1.49) / 2.85)
+        skid = cue(t, 3.58, 4.17, 4.35, 4.92)
+        distance = 481 * (1 - u) - 38 * skid
         offset = -round(distance)
-        stride = 2 * pi * distance / 67
-        running = ramp(u * 10) * ramp((1 - u) * 8)
+        stride = 2 * pi * distance / 79
+        running = ramp(u * 12) * ramp((1 - u) * 7)
+        glance = cue(t, 4.89, 5.26, 5.72, 6.17)
         x, y = dog.x + distance + offset, dog.y.copy()
         leg = ramp((y - 427) / 30)
         paws = np.tanh((x - 1859) / 13)
-        x += running * leg * paws * 14 * (1 - cos(stride))
+        x += running * leg * paws * 14 * (1 - cos(stride)) - 11 * skid * leg
         y += running * (3.7 * cos(2 * stride) + 9 * leg * np.maximum(paws * sin(stride), 0))
+        y -= 6 * skid * ramp((x - 1843) / 40) * (1 - leg)
         tail = ramp((420 - y) / 12) * ramp((1841 - x) / 12)
         head = ramp((x - 1874) / 17) * ramp((450 - y) / 17)
         ax, ay = turn(x, y, 1837, 420, 0.48 * sin(13 * t))
-        bx, by = turn(x, y, 1882, 427, 0.48 * cue(t, 4.45, 5, 5.22, 6.18) - 0.12 * sin(5 * t))
+        nod = 0.35 * skid - 0.27 * cue(t, 0.66, 1.17, 1.69, 2.09) - 0.09 * sin(5 * t)
+        bx, by = turn(x, y, 1882, 427, nod)
         shadow = frame[443:476, 1790 + offset : 1930 + offset]
         shadow[:] = shadow * (1 - contact[..., None])
-        dog.draw(frame, x + ax * tail + bx * head, y + ay * tail + by * head, (offset, 0))
+        before = frame[dog.rect[0], dog.rect[1].start + offset : dog.rect[1].stop + offset]
+        under = before.copy()
+        dog.draw(frame, x + ax * tail + bx * head, y + ay * tail + by * head, (offset, 0), 1.27)
+        if glance:
+            blend(before, under, snip[..., None] * ramp(glance * 4))
+            # Rotate a short muzzle out of the picture plane, narrowing
+            # the profile and exposing the opposite ear at the midpoint.
+            theta = pi * glance
+            facing = cos(theta)
+            for side in [1, -1]:
+                alpha = ramp(0.5 + side * facing * 2.8) * ramp(glance * 4)
+                if not alpha:
+                    continue
+                sx = 1884 + side * (muzzle.x - 1884 - 6 * facing) / (1 - 0.41 * sin(theta))
+                sy = muzzle.y + 7 * glance - 3 * sin(theta)
+                ref = frame[muzzle.rect].copy()
+                muzzle.draw(frame, sx + 6, sy, light=1.35)
+                blend(frame[muzzle.rect], ref, 1 - alpha)
         blend(frame[front], foreground, matte)
-
+        lift = cue(t, 1.82, 2.11, 2.43, 2.86)
+        ax, ay = turn(boot.x, boot.y, 1597, 428, 0.72 * lift)
+        boot.draw(frame, boot.x + ax, boot.y + ay)
         x, y = elder.x, elder.y
-        stoop = cue(t, 1.8, 2.65, 3.4, 4.3)
+        stoop = cue(t, 1.64, 2.12, 2.57, 3.55) - 0.53 * lift
         lean = ramp((409 - y) / 72)
         ax, ay = turn(x, y, 1640, 346, 0.23 * stoop - 0.09 * sin(3.2 * t))
         head = ramp((355 - y) / 19)
@@ -353,7 +420,7 @@ def nave(art):
 
         # The lady bends toward the page, who looks up and then follows
         # her gaze. Her hands rise together while the skirt stays planted.
-        bend = cue(t, 0.63, 1.97, 2.96, 4.26)
+        bend = cue(t, 0.32, 0.69, 0.94, 1.53) - 0.87 * cue(t, 1.32, 2.1, 3.98, 5.08)
         x, y = lady.x, lady.y
         ax, ay = turn(x, y, 1273, 356, -0.15 * bend)
         bx, by = turn(x, y, 1268, 280, -0.27 * bend + 0.055 * sin(3 * t))
@@ -362,15 +429,26 @@ def nave(art):
         hands = np.exp(-(((x - 1266) / 29) ** 2) - ((y - 327) / 16) ** 2)
         lady.draw(
             frame,
-            x + ax * chest + bx * head,
+            x
+            + ax * chest
+            + bx * head
+            + 6 * bend * np.exp(-(((x - 1270) / 16) ** 2) - ((y - 264) / 14) ** 2),
             y + ay * chest + by * head + hands * (7 * bend + 2 * sin(t * 4)),
         )
         x, y = boy.x, boy.y
-        reply = cue(t, 1.6, 2.48, 3.13, 3.85)
+        reply = cue(t, 0.61, 1.15, 1.6, 2.08) + 0.74 * cue(t, 2.14, 2.48, 3.13, 3.85)
         ax, ay = turn(x, y, 1178, 326, 0.31 * reply - 0.08 * sin(5 * t))
         head = ramp((337 - y) / 17)
         boy.draw(frame, x - 5 * reply * ramp((392 - y) / 60) + ax * head, y + ay * head)
 
+        actors.throw_ball(frame[-500:], t)
+        # The low window catches the sleeve, then the ball as it passes
+        # the old man. Protect the highlights on the woman's white veil.
+        sun = cue(t, 0, 0.55, 1.59, 4.36)
+        if sun:
+            patch = frame[74:, 850:2130]
+            reflected = patch.astype("f") * (1 - patch.astype("f") / 255)
+            cv2.addWeighted(patch,1,reflected*pool,sun,0,dst=patch,dtype=cv2.CV_8U)
         lifts = []
         for idx, (bearer, cx, direction) in enumerate(bearers):
             x, y = bearer.x, bearer.y

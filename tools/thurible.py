@@ -327,6 +327,9 @@ def prepare(scene, base):
             )
         )
         mx, my = x + drift * ty, y - drift * tx
+        if scene == 3:
+            # A gust catches the upper curl. The ember stays in the bowl.
+            mx -= anchor * travel * 35 * ease((t - .43) / 1.25) * ease((4.65 - t) / 1.66)
         # Cross-faded flow phases advect continuously away from the source.
         p = (t / 1.03) % 1
 

@@ -1,5 +1,7 @@
 """Florence at dusk. Positions measured on a 1600 × 900 study."""
 
+from math import cos, pi, sin
+
 import cv2 as cv
 import numpy as np
 
@@ -138,6 +140,60 @@ MONUMENTS = [
 ]
 
 
+def _inhabitants(frame, t):
+    # At this scale the nearest houses have windows only 8–14 pixels
+    # wide. Move silhouettes behind the openings; never over the mullions.
+    for left, top, w, h, at, speed in [
+        (1448, 1028, 9, 18, 2.6, 0.82),
+        (1500, 1036, 8, 14, 4.01, -1.19),
+        (1544, 1045, 9, 11, 2.88, 0.68),
+        (1793, 1102, 10, 17, 3.85, 1.53),
+        (1920, 1097, 14, 19, 4.6, -1.33),
+        (1666, 1043, 7, 11, 3.24, 0.81),
+    ]:
+        u = (t - at) / abs(speed)
+        if not 0 < u < 1:
+            continue
+        direction = u if speed > 0 else 1 - u
+        y, x = np.indices((h, w), "f")
+        x = (x - w * (2.1 * direction - 0.55)) / h
+        y = y / h + 0.027 * sin(4 * pi * u)
+        head = smooth((0.163 - np.hypot(0.97 * x, y - 0.37)) / 0.077)
+        cloak = smooth((0.14 + 0.19 * (y - 0.42) - np.abs(x - 0.026)) / 0.06) * smooth((y - 0.41) / 0.21)
+        area = frame[top : top + h, left : left + w]
+        opacity = np.maximum(head, cloak) * smooth((area[:, :, 1].astype("f") - 120) / 82) * 0.83
+        area[:] = area + (np.float32([19, 27, 38]) - area) * opacity[:, :, None]
+
+
+def _bells(frame, t):
+    # Backlight the three belfry openings and swing each bronze bell on
+    # a separate pivot. The clappers lag their yokes through the reversal.
+    for cx, top, w, h, at in [
+        (917, 701, 11, 16, 2.26),
+        (1463, 748, 6, 19, 4.21),
+        (1480, 748, 6, 19, 4.36),
+    ]:
+        age = t - at
+        strength = smooth(age / 0.52) * (1 - smooth((t - 5.63) / 1.08))
+        if not strength:
+            continue
+        y, x = np.indices((h, w), "f")
+        x -= w / 2
+        opening = smooth((w * 0.54 - np.abs(x)) / 1.25) * smooth((y + 1 - x * x / w) / 2)
+        swing = age * 4.25
+        angle = 0.63 * sin(swing) * strength
+        u = x * cos(angle) + (y - 2) * sin(angle)
+        v = (y - 2) * cos(angle) - x * sin(angle)
+        length = h * 0.54
+        lip = w * (0.16 + 0.2 * np.clip(v / length, 0, 1) ** 3)
+        bell = smooth(lip + 0.5 - np.abs(u)) * smooth(v + 0.3) * smooth(length - v + 1)
+        clapper = smooth(1.5 - np.hypot(u - 1.6 * cos(swing), v - length - 1))
+        mask = np.maximum(bell, clapper)
+        backlight = np.float32([91, 175, 232]) * (1 - 0.86 * mask[:, :, None])
+        patch = frame[top : top + h, cx - w // 2 : cx - w // 2 + w]
+        patch[:] = patch + (backlight - patch) * (strength * opening)[:, :, None]
+
+
 def prepare(base):
     s = base.shape[1] / 1600
     top, bottom = round(385 * s), round(808 * s)
@@ -198,7 +254,9 @@ def prepare(base):
 
     # Find the dark apertures between the stone mullions at native resolution.
     # Reject horizontal rooflines, branches and long borders between buildings.
-    contrast = cv.morphologyEx(green, cv.MORPH_BLACKHAT, cv.getStructuringElement(cv.MORPH_RECT, (13, 3)))
+    contrast = cv.morphologyEx(
+        green, cv.MORPH_BLACKHAT, cv.getStructuringElement(cv.MORPH_RECT, (13, 3))
+    )
     candidates = ((contrast > 21) & (walls > 0) & (green < 121)).astype("uint8")
     _, labels, stats, centres = cv.connectedComponentsWithStats(candidates)
     delays = np.full(len(stats), 10, "f")
@@ -210,7 +268,9 @@ def prepare(base):
             continue
         if rng.random() < 0.31:
             continue
-        delays[i] = np.clip(0.65 * blocks[py, px] + 0.35 * times[py, px] + rng.normal(0, 0.39), 0.32, 5.1)
+        delays[i] = np.clip(
+            0.65 * blocks[py, px] + 0.35 * times[py, px] + rng.normal(0, 0.39), 0.32, 5.1
+        )
         wattage[i] = rng.uniform(0.46, 1.05)
     cores = wattage[labels]
     windows = delays[labels]
@@ -239,7 +299,9 @@ def prepare(base):
         if rng.random() > 0.52:
             continue
         cores[row : row + 3, col : col + 2] = rng.uniform(0.35, 0.86)
-        windows[row : row + 3, col : col + 2] = np.clip(blocks[row, col] + rng.normal(0, 0.46), 0.46, 4.95)
+        windows[row : row + 3, col : col + 2] = np.clip(
+            blocks[row, col] + rng.normal(0, 0.46), 0.46, 4.95
+        )
     # Finish the warm pools at the quay, including each vertical lamp and
     # the small halos present in the painting before the lamps are lit.
     line = np.interp(
@@ -304,5 +366,8 @@ def prepare(base):
         settle = smooth((6.8 - t) / (1.4 + blocks * 0.24))
         change = (1 - lit) * off * (stone - city) + weight * lit * bounce + extra * settle[:, :, None]
         cv.add(city, change, dst=city, dtype=cv.CV_8U)
+
+        _inhabitants(frame, t)
+        _bells(frame, t)
 
     return move

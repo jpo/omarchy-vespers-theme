@@ -6,6 +6,7 @@ import arno
 import city
 import cv2
 import numpy as np
+import twilight
 
 
 def _swift(frame, x, y, span, phase, bank, pitch):
@@ -96,69 +97,88 @@ def _flock(frame, t, scale):
         )
 
 
+def _murmuration(scale):
+    """Advect a loose flock through a descending turn behind the Duomo."""
+    # Equal time stations on the centreline of the flock. A cardinal
+    # spline gives a continuous tangent for every bank and turn.
+    track = np.float32(
+        [
+            (-500, 368),
+            (-274, 418),
+            (-41, 410),
+            (206, 324),
+            (432, 332),
+            (664, 394),
+            (848, 353),
+            (992, 410),
+            (1129, 448),
+            (1216, 404),
+            (1167, 348),
+            (1010, 340),
+            (940, 298),
+            (1021, 229),
+            (1192, 212),
+            (1443, 235),
+            (1738, 302),
+            (2145, 228),
+        ]
+    )
+    rng = np.random.default_rng(3219)
+    count = 144
+    offset = rng.uniform(-0.6, 0.6, count)
+    phase = rng.uniform(0, tau, count)
+    freq = rng.uniform(4.3, 6.3, count)
+    # Several streamlines wind around the leader. Birds trail into
+    # the turn so the apparent density builds as the flock banks.
+    spread = 1 - 0.62 * (offset / 0.6) ** 2
+    dx, dy = rng.normal(0, 1, (2, count)) * spread
+    span = rng.uniform(2.2, 4.65, count) * scale
+    tower = np.zeros((260, 414), np.uint8)
+    for _, points in city.MONUMENTS[-3:]:
+        cv2.fillPoly(tower, [np.rint(np.asarray(points) * scale - (1384, 614)).astype("i")], 255)
+
+    def fly(frame, t):
+        u = (t + offset) / 0.39 + 1
+        k = np.clip(np.floor(u).astype(int), 1, len(track) - 3)
+        a, b, c, d = (track[k + i] for i in (-1, 0, 1, 2))
+        p = (u - k)[:, None]
+        A = -a + 3 * b - 3 * c + d
+        B = 2 * a - 5 * b + 4 * c - d
+        C = -a + c
+        xy = b + 0.5 * p * (C + p * (B + p * A))
+        tangent = C + p * (2 * B + p * 3 * A)
+        heading = np.arctan2(tangent[:, 1], tangent[:, 0])
+        roll = 2.13 * u + 1.64 * offset
+        wing = tau * t * freq + phase
+        x = xy[:, 0] + dx * 22 + 11 * np.sin(roll + phase)
+        y = xy[:, 1] + dy * (22 + 11 * np.sin(roll)) + 9 * np.cos(roll + phase) - 0.46 * np.sin(wing)
+        ridge = frame[614:874, 1384:1798]
+        old = ridge.copy()
+        for i in np.flatnonzero((x > -10) & (x < 1610)):
+            _swift(
+                frame,
+                scale * x[i],
+                scale * y[i],
+                span[i],
+                wing[i],
+                0.44 + 0.5 * cos(roll[i]),
+                heading[i],
+            )
+        cv2.copyTo(old, tower, ridge)
+
+    return fly
+
+
 def prepare(base):
     scale = base.shape[1] / 1600
-    # Advect only the painted cloud shapes. The weave of the canvas
-    # stays registered to the original, including at the horizon.
-    sky = cv2.resize(base[: round(400 * scale)], (800, 200), interpolation=cv2.INTER_AREA)
-    sky = cv2.GaussianBlur(sky, (9, 9), 1.65)
-    sy, sx = np.indices(sky.shape[:2], dtype=np.float32)
-    wind = np.clip((200 - sy) / 45, 0, 1) * (0.7 + 0.26 * np.cos(sx / 111 + sy / 58))
-    wind *= np.minimum(1, (799 - sx) / 76)
-
-    # Trace the embankment, roofs, bridge piers and the cypress crowns.
+    sunset = twilight.prepare(base)
+    murmur = _murmuration(scale)
+    # Sway only the foremost cypresses. The river uses the same matte
+    # as the boat and lights in arno.py to keep the banks registered.
     top = round(575 * scale)
     lower = base[top:]
-    water = np.zeros(lower.shape[:2], np.uint8)
-    for bank in [
-        [
-            (52, 599),
-            (211, 599),
-            (238, 616),
-            (326, 639),
-            (177, 645),
-            (172, 620),
-            (143, 616),
-            (138, 632),
-            (78, 629),
-            (54, 615),
-        ],
-        [(413, 675), (418, 675), (417, 682), (414, 682)],
-        [(459, 678), (661, 708), (660, 719), (600, 714), (566, 719), (539, 691), (467, 692)],
-        [
-            (687, 709),
-            (1234, 791),
-            (1211, 834),
-            (1181, 833),
-            (1172, 827),
-            (1143, 822),
-            (1130, 803),
-            (1118, 803),
-            (1118, 790),
-            (1074, 786),
-            (1070, 801),
-            (1061, 797),
-            (1049, 785),
-            (1005, 788),
-            (998, 772),
-            (965, 763),
-            (926, 768),
-            (846, 780),
-            (836, 761),
-            (690, 735),
-        ],
-    ]:
-        pts = np.rint(np.array(bank) * scale).astype(np.int32)
-        pts[:, 1] -= top
-        cv2.fillPoly(water, [pts], 255)
-    water = cv2.GaussianBlur(water, (15, 15), 3).astype(np.float32) / 255
-    y, x = np.indices(water.shape, dtype=np.float32)
+    y, x = np.indices(lower.shape[:2], dtype=np.float32)
     u, v = x / scale, (y + top) / scale
-    # Out-of-phase capillary ripples break the vertical ribbons of gold.
-    a = 0.046 * u + 1.23 * v + 0.82 * np.sin(0.073 * u + 0.22 * v)
-    b = 0.093 * u - 0.66 * v + 1.24 * np.cos(0.62 * v - 0.014 * u)
-    d = 0.012 * u + 0.32 * v
-    water *= 0.60 * scale * np.clip((v - 540) / 200, 0.44, 1)
     crowns = []
     for cx, cy, width, height in [
         (436, 658, 13, 69),
@@ -177,33 +197,21 @@ def prepare(base):
     def animate(frame, t, weight):
         if weight <= 0:
             return
-        # Ease the remaining travel to zero without reversing the wind.
-        travel = max(0, 6.78 - t)
-        travel *= min(1, travel / 1.6)
-        moved = cv2.remap(
-            sky,
-            sx + wind * (7.6 * travel),
-            sy + wind * (0.83 * travel) * np.cos(sx * 0.012 + t * 0.35),
-            cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REFLECT,
-        )
-        change = cv2.subtract(moved, sky, dtype=cv2.CV_16S)
-        change = cv2.resize(change, (base.shape[1], round(400 * scale)))
-        cv2.add(frame[: len(change)], change, dst=frame[: len(change)], dtype=cv2.CV_8U)
-        dx = water * (2.6 * np.sin(a + 3.7 * t) + 1.6 * np.sin(b - 4.6 * t) + 2.1 * np.cos(d + 2.6 * t))
-        dy = water * (0.77 * np.sin(b + 2.1 * t) + 0.62 * np.cos(a - 3.4 * t))
+        dx = np.zeros_like(x)
         for cx, influence in crowns:
             dx += influence * (2.9 * sin(t * 2.4 - cx * 0.013) + 1.4 * sin(4.1 * t - cx * 0.011))
         cv2.remap(
             lower,
             x + weight * dx,
-            y + weight * dy,
+            y,
             cv2.INTER_LINEAR,
             dst=frame[top:],
             borderMode=cv2.BORDER_REPLICATE,
         )
         illuminate(frame, t, weight)
         illuminate_water(frame, t, weight)
+        sunset(frame, t, weight)
+        murmur(frame, t)
         _flock(frame, t, scale)
 
     return animate
