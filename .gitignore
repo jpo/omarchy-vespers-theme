@@ -18,3 +18,5 @@ Desktop.ini
 *.log
 *.zip
 *.tar.gz
+
+__pycache__/

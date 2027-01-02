@@ -6,21 +6,21 @@ Candle ivory on warm stone, with a brass-to-olive gradient around the focused wi
 
 ## Evening scenes
 
-Each 2560×1440 wallpaper has a silent seven-second intro at 1280×720. The motion settles into the original still.
+Each painting comes to life for seven seconds. The viewpoint stays fixed as people exchange glances, birds cross the nave, and incense rises. Each silent intro runs at 24 fps and settles into its original 2560×1440 wallpaper.
 
 ![Nine Vespers wallpapers in picker order](screenshots/scenes.webp)
 
 | Wallpaper | Intro |
 | --- | --- |
-| [Vespers](backgrounds/1-vespers.webp) | [From darkness as clerics walk toward the sanctuary, the camera pulls back through the columns while a living flame kindles angel torches, inward candle dominoes, and a figure-eight chandelier cascade before a golden sunburst lights the vaults and marble aisle.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [From Gothic twilight, the camera pulls back through the piers as a splitting flame ignites 14 candelabra like dominoes, light circles the rose petals, and muted evening beams stream through the stained glass onto the marble.](backgrounds/intros/2-rose-window.mp4) |
-| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [From deep twilight and a single thurible ember, the camera pulls back along the cloister arcade as cypresses stir, mist drifts, incense curls, corridor lanterns quietly kindle, and soft evening light reveals the Marian relief.](backgrounds/intros/3-vesper-cloister.mp4) |
-| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [From ruby-lit twilight, the camera pulls back through the fluted columns as 26 tapers kindle inward toward the tabernacle, incense rises from the brass bowl, and sculpted golden rays shine from the monstrance across the cherubs and marble floor.](backgrounds/intros/4-gilded-chapel.mp4) |
-| [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [From twilight as torchbearers, worshippers, and an elder cross the checkered floor, the camera pulls back through the Gothic piers while side chapels and the central chandelier kindle, evening light streams from the clerestory, and the nave congregation stirs to life.](backgrounds/intros/5-candlelit-nave.mp4) |
-| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [From dusk over the Arno, the camera pulls back through swaying cypresses as Florence lights up, birds cross the twilight sky, and golden crepuscular shafts break from the clouds to crown the Duomo and Campanile.](backgrounds/intros/6-florence-duomo.mp4) |
-| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [From darkness, the camera pulls back through the soaring nave as the central lamplighter raises his taper pole to kindle the brass chandeliers, incense curls upward, and the surrounding congregation and hounds come alive before settling into the still.](backgrounds/intros/7-vesper-chandeliers.mp4) |
-| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [From twilight, the camera pulls back through the Gothic piers as upper-left shafts illuminate drifting incense and side-chapel candles while walkers, conversing groups, and altar celebrants move across the checkered nave.](backgrounds/intros/8-gothic-vigil.mp4) |
-| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [From twilight, the camera pulls back through the branching columns as an inward candle wave kindles behind the altar, sapphire and ruby-amber stained-glass shafts converge through rising incense, and a golden sunburst radiates from Christ on the Cross.](backgrounds/intros/9-sagrada-familia.mp4) |
+| [Vespers](backgrounds/1-vespers.webp) | [Three clerics approach the sanctuary as the altar servers bow.](backgrounds/intros/1-vespers.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [Doves dip below the rose as sunlight crosses the stained glass and marble.](backgrounds/intros/2-rose-window.mp4) |
+| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [A breeze stirs the cypress and the hanging lantern. Incense curls along the arcade.](backgrounds/intros/3-vesper-cloister.mp4) |
+| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [The red sanctuary lamp swings above the altar while smoke billows from the brass bowl.](backgrounds/intros/4-gilded-chapel.mp4) |
+| [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [A visitor gestures to a priest, a child looks up, and a hound bounds past the elder.](backgrounds/intros/5-candlelit-nave.mp4) |
+| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Swifts bank over the Duomo as clouds drift and the lights of Florence ripple in the Arno.](backgrounds/intros/6-florence-duomo.mp4) |
+| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter leans into his pole as the hounds stir on the nave floor.](backgrounds/intros/7-vesper-chandeliers.mp4) |
+| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [A man takes two steps across the checkerboard floor while a woman points down the aisle.](backgrounds/intros/8-gothic-vigil.mp4) |
+| [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Two doves climb between the piers as blue and amber light falls across the nave.](backgrounds/intros/9-sagrada-familia.mp4) |
 
 Press **Super + Ctrl + W** (also **Super + Ctrl + Space**, or **Appearance > Background** in the Omarchy menu) to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene:
 
@@ -30,6 +30,19 @@ omarchy theme bg next
 ```
 
 Use `omarchy theme bg intro disable` (or `omarchy theme bg intro toggle`) to keep wallpapers still. This setting applies across themes.
+
+<details>
+<summary>Render the intros from the original paintings</summary>
+
+The animation sources live in [tools](tools). Playback needs only the MP4 files. To render them again, install FFmpeg with libx264 and run the following from the repository root with Python 3.12 and uv.
+
+```bash
+uv run --no-project --python 3.12 --with numpy==2.6.0 --with opencv-python-headless==5.1.0.95 python tools/render.py
+```
+
+Append scene numbers such as `2 9` to rebuild only those clips. The renderer replaces each MP4 after encoding succeeds. The masks and joint positions follow the original paintings at their native size.
+
+</details>
 
 ## Theme options (`theme.toml`)
 

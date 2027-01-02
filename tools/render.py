@@ -1,0 +1,101 @@
+"""Render the seven-second Omarchy intros from the original paintings."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import cv2 as cv
+import figures
+import flight
+import florence
+import incense
+import light
+import procession
+
+ROOT = Path(__file__).resolve().parents[1] / "backgrounds"
+FPS = 24
+cv.setNumThreads(2)
+
+
+def prepare(scene, base):
+    if scene == 6:
+        return [florence.prepare(base)]
+    moves = []
+    if scene in (1, 5):
+        moves.append(procession.prepare(scene, base))
+    if scene in (7, 8):
+        moves.append(figures.prepare(scene, base))
+    moves.extend(incense.prepare(scene, base))
+    if scene == 3:
+        moves.append(light.cypress(base))
+    if scene in (3, 4):
+        moves.append(light.lamp(scene, base))
+    moves.append(light.illumination(scene, base))
+    if scene in (2, 9):
+        moves.append(flight.prepare(scene, base))
+    return moves
+
+
+def render(scene):
+    (source,) = ROOT.glob(f"{scene}-*.webp")
+    base = cv.imread(str(source))
+    assert base.shape == (1440, 2560, 3)
+    moves = prepare(scene, base)
+    dest = ROOT / "intros" / source.with_suffix(".mp4").name
+    tmp = dest.with_suffix(".tmp")
+    print("Rendering", dest.name, flush=True)
+    args = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "bgr24",
+        "-s",
+        "2560x1440",
+        "-r",
+        str(FPS),
+        "-i",
+        "-",
+        "-vf",
+        "scale=out_color_matrix=bt709,format=yuv420p",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "bt709",
+        "-colorspace",
+        "bt709",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "fast",
+        "-threads",
+        "4",
+        "-crf",
+        "15",
+        "-movflags",
+        "+faststart",
+        "-f",
+        "mp4",
+        str(tmp),
+    ]
+    with subprocess.Popen(args, stdin=subprocess.PIPE) as encoder:
+        for index in range(7 * FPS):
+            t = index / FPS
+            u = min(1, max(0, (6.8 - t) / 1.8))
+            frame = base.copy()
+            if u:
+                for move in moves:
+                    move(frame, t, u * u * (3 - 2 * u))
+            encoder.stdin.write(frame)
+        encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError(f"Could not encode {source}")
+    tmp.replace(dest)
+
+
+if __name__ == "__main__":
+    for scene in map(int, sys.argv[1:]) if len(sys.argv) > 1 else range(1, 10):
+        render(scene)
