@@ -5,8 +5,10 @@ in the masks and joint positions are measured from the top of that strip.
 """
 
 from math import cos, pi, sin
+from pathlib import Path
 
 import cv2
+import light
 import numpy as np
 
 
@@ -290,15 +292,15 @@ def nave(art):
         23,
         2.8,
     )
-    torches.clear(aisle)
-    # Isolate pale blue smoke by chroma. The dark architectural lines
-    # visible through it must stay locked to the stone.
-    b, _g, r = cv2.split(torches.paint.astype(np.float32))
-    plume = ramp((185 - torches.y) / 35)
-    mist = ramp((b - r + 5) / 14) * ramp((b - 42) / 42) * torches.alpha
-    still = torches.paint.astype(np.float32) - mist[..., None] * np.array([49, 44, 36], np.float32)
-    blend(aisle[torches.rect], still, plume[..., None])
-    emission = (torches.paint.astype(np.float32) - aisle[torches.rect]) * torches.alpha[..., None]
+    patch = cv2.imread(str(Path(__file__).with_name("plates") / "5.png"))[920:, :800]
+    mask = np.any(patch,axis=2)
+    aisle[:,:800][mask] = patch[mask]
+    # Only lift the hot orange fire here. The cool smoke is emitted from
+    # its own path after the flames have caught.
+    b, _, r = cv2.split(torches.paint.astype(np.float32))
+    flame = ramp((r-b-13)/35)*ramp((torches.y-150)/27)*ramp((258-torches.y)/8)
+    emission = np.maximum(0,torches.paint.astype(np.float32)-aisle[torches.rect])*flame[...,None]
+    ignition = light.ignition(5,167,438)
     x, y = torches.x, torches.y
     left = ramp((462 - x) / 10)
     smoke = ramp((245 - y) / 104)
@@ -381,12 +383,12 @@ def nave(art):
         curl = np.sin(4 * t + y * 0.065)
         dx = smoke * (5 * np.sin(y * 0.057 + 5 * t) + 2 * np.sin(y * 0.114 + 7 * t))
         dy = lift + smoke * 3 * curl
-        light = cv2.remap(
+        fire = cv2.remap(
             emission,
             (x + dx - torches.x0).astype(np.float32),
             (y + dy - torches.y0).astype(np.float32),
             cv2.INTER_LINEAR,
         )
-        frame[torches.rect] = np.clip(frame[torches.rect] + light, 0, 255)
+        frame[torches.rect] = np.clip(frame[torches.rect] + fire * ramp((t-ignition)/.27), 0, 255)
 
     return animate

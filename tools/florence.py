@@ -2,6 +2,8 @@
 
 from math import cos, sin, tau
 
+import arno
+import city
 import cv2
 import numpy as np
 
@@ -169,23 +171,8 @@ def prepare(base):
         profile = np.clip(2.0 - np.abs(u - cx) / (width * (0.33 + h)), 0, 1)
         influence = profile * (1 - h) ** 2 * np.clip((v - cy + 8) / 7, 0, 1)
         crowns.append((cx, influence * scale))
-    lights = np.zeros((900, 1600), np.float32)
-    for cx, cy in [
-        (496, 494),
-        (528, 493),
-        (840, 504),
-        (1145, 493),
-        (1222, 505),
-        (568, 506),
-        (1050, 496),
-        (946, 518),
-        (1065, 705),
-        (195, 545),
-    ]:
-        cv2.circle(lights, (cx, cy), 15, 1, -1)
-    lights = cv2.GaussianBlur(lights[450:750], (0, 0), 13)
-    lights = cv2.resize(lights, (base.shape[1], round(300 * scale)))
-    glow = lights[:, :, None] * np.array([16, 37, 54], np.float32)
+    illuminate = city.prepare(base)
+    illuminate_water = arno.prepare(base)
 
     def animate(frame, t, weight):
         if weight <= 0:
@@ -215,8 +202,8 @@ def prepare(base):
             dst=frame[top:],
             borderMode=cv2.BORDER_REPLICATE,
         )
-        city = frame[round(450 * scale) : round(450 * scale) + len(glow)]
-        cv2.addWeighted(city, 1.0, glow, -min(1, max(0, (4.5 - t) / 3.5)), 0, dst=city, dtype=cv2.CV_8U)
+        illuminate(frame, t, weight)
+        illuminate_water(frame, t, weight)
         _flock(frame, t, scale)
 
     return animate

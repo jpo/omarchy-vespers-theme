@@ -5,49 +5,49 @@ from math import cos, sin
 import cv2 as cv
 import numpy as np
 
-# Seconds and positions in the same 960 x 540 study as the candle groups.
+# Aisle stops use the exact left and right coordinates in each painting.
+# The buildings are almost symmetric, but their lights are not.
 RISE = [(0.25, 480, 445), (0.57, 465, 406), (0.93, 480, 370)]
 ROUTES = {
     1: [
-        (0.93, 480, 370),
-        (1.18, 429, 333),
-        (1.43, 370, 341),
-        (1.71, 321, 317),
-        (1.95, 237, 332),
-        (2.26, 128, 333),
-        (2.52, 69, 394),
-        (2.84, 168, 413),
-        (3.03, 201, 434),
-        (3.18, 238, 428),
-        (3.48, 330, 428),
-        (3.76, 420, 413),
-        (3.92, 445, 404),
-        (4.14, 480, 388),
+        (1.33, (370, 342), (592, 342)),
+        (1.50, (338, 339), (626, 338)),
+        (1.82, (238, 320), (723, 320)),
+        (2.12, (148, 280), (813, 281)),
+        (2.57, (69, 389), (893, 388)),
+        (2.88, (168, 411), (793, 410)),
+        (3.06, (201, 431), (762, 431)),
+        (3.24, (244, 427), (719, 427)),
+        (3.39, (268, 444), (694, 444)),
+        (3.70, (344, 406), (615, 406)),
+        (3.92, (386, 406), (575, 406)),
+        (4.08, (414, 411), (549, 411)),
+        (4.24, (444, 402), (518, 402)),
+        (4.38, (455, 382), (506, 382)),
     ],
     2: [
-        (0.93, 480, 370),
-        (1.18, 389, 308),
-        (1.48, 244, 271),
-        (1.77, 146, 294),
-        (2.05, 81, 337),
-        (2.29, 66, 395),
-        (2.69, 168, 414),
-        (2.89, 199, 436),
-        (3.07, 243, 430),
-        (3.22, 266, 449),
-        (3.55, 330, 429),
-        (3.88, 410, 445),
+        (1.84, (146, 281), (815, 281)),
+        (2.32, (66, 389), (896, 390)),
+        (2.72, (168, 412), (795, 412)),
+        (2.93, (199, 433), (764, 433)),
+        (3.16, (243, 430), (720, 430)),
+        (3.36, (266, 447), (696, 446)),
+        (3.68, (330, 426), (630, 426)),
+        (4.07, (411, 445), (551, 445)),
     ],
 }
-# Rise through the brass tiers, looping around alternating sides.
+# The two trails merge and follow the lower, middle and upper brass arms.
 TIERS = [
-    (4.14, 480, 388),
-    (4.39, 515, 372),
-    (4.63, 480, 350),
-    (4.89, 450, 326),
-    (5.14, 480, 310),
-    (5.35, 500, 293),
-    (5.58, 480, 263),
+    (4.50, 481, 372),
+    (4.76, 454, 333),
+    (4.88, 461, 316),
+    (5.14, 505, 316),
+    (5.23, 510, 333),
+    (5.42, 494, 301),
+    (5.58, 465, 301),
+    (5.76, 471, 271),
+    (5.91, 492, 271),
+    (6.05, 481, 260),
 ]
 
 
@@ -75,8 +75,17 @@ def curve(points):
 
 
 def prepare(scene, scale):
-    branch = ROUTES[scene]
-    paths = [RISE, branch, [(t, 960 - x, y) for t, x, y in branch]]
+    paths = [RISE]
+    for side in (1, 2):
+        path = [RISE[-1]]
+        if scene == 2:
+            # Clear the rose window and turn toward the hanging lamps.
+            direction = -1 if side == 1 else 1
+            path.extend([(1.22, 480 + direction * 91, 308), (1.56, 480 + direction * 236, 266)])
+        path.extend((stop[0], *stop[side]) for stop in ROUTES[scene])
+        if scene == 1:
+            path.append(TIERS[0])
+        paths.append(path)
     if scene == 1:
         paths.append(TIERS)
     trails = [(path[0][0], path[-1][0], curve(path)) for path in paths]
@@ -119,7 +128,12 @@ def prepare(scene, scale):
                     dt = t - at
                     drift = np.int32([sin(j * 17) * dt * 63, dt * (39 * cos(j * 7) - 61)])
                     cv.circle(
-                        core, tuple(point(at) + drift), 1, round(189 * ease(1 - dt / 0.43)), -1, cv.LINE_AA
+                        core,
+                        tuple(point(at) + drift),
+                        1,
+                        round(189 * ease(1 - dt / 0.43)),
+                        -1,
+                        cv.LINE_AA,
                     )
             small = cv.resize(core, None, fx=0.25, fy=0.25, interpolation=cv.INTER_AREA).astype("f")
             haze = cv.GaussianBlur(small, (0, 0), 2.4) * 2.5 + cv.GaussianBlur(small, (0, 0), 8) * 7

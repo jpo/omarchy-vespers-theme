@@ -14,10 +14,10 @@ Each painting comes to life for seven seconds. The viewpoint stays fixed as peop
 | --- | --- |
 | [Vespers](backgrounds/1-vespers.webp) | [A flame splits to light the angel torches, sweeps along the candles and winds up the chandelier as three clerics approach.](backgrounds/intros/1-vespers.mp4) |
 | [Rose Window](backgrounds/2-rose-window.webp) | [Doves dip below the rose while twin flames kindle the candelabra from the side aisles inward.](backgrounds/intros/2-rose-window.mp4) |
-| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [A breeze stirs the cypress and the hanging lantern. Incense curls along the arcade.](backgrounds/intros/3-vesper-cloister.mp4) |
+| [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Lanterns light in turn down the arcade as incense rises from the thurible.](backgrounds/intros/3-vesper-cloister.mp4) |
 | [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [The sanctuary lamp swings as 26 tapers kindle in sequence and incense rises from the brass bowl.](backgrounds/intros/4-gilded-chapel.mp4) |
 | [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [A visitor gestures to a priest, a child looks up, and a hound bounds past the elder.](backgrounds/intros/5-candlelit-nave.mp4) |
-| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Swifts bank over the Duomo as clouds drift and the lights of Florence ripple in the Arno.](backgrounds/intros/6-florence-duomo.mp4) |
+| [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Windows light up across Florence. Lamps spread along the Arno and reflect in the water as swifts bank over the Duomo.](backgrounds/intros/6-florence-duomo.mp4) |
 | [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter leans into his pole as the hounds stir on the nave floor.](backgrounds/intros/7-vesper-chandeliers.mp4) |
 | [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [A man takes two steps across the checkerboard floor while a woman points down the aisle.](backgrounds/intros/8-gothic-vigil.mp4) |
 | [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Two doves climb between the piers as blue and amber light falls across the nave.](backgrounds/intros/9-sagrada-familia.mp4) |
@@ -40,7 +40,9 @@ The animation sources live in [tools](tools). Playback needs only the MP4 files.
 uv run --no-project --python 3.12 --with numpy==2.6.0 --with opencv-python-headless==5.1.0.95 python tools/render.py
 ```
 
-Append scene numbers such as `2 9` to rebuild only those clips. The renderer replaces each MP4 after encoding succeeds. The masks and joint positions follow the original paintings at their native size.
+Append scene numbers such as `2 9` to rebuild only those clips. The renderer replaces each MP4 after encoding succeeds. Run the same command with `tools/verify.py` in place of `tools/render.py` to check the encoded clips, light cues and final frames.
+
+The renderer uses the [repair plates](tools/plates) to uncover the stonework behind painted smoke. These PNGs store only the reconstructed areas, with black marking untouched pixels. They were prepared locally using [LaMa](https://huggingface.co/Carve/LaMa-ONNX) and details from the paintings. Rendering needs no model download. The cloister and chapel use perspective and mirror samples from the original artwork instead.
 
 </details>
 
