@@ -1,8 +1,9 @@
 """Moving illumination, flame tips, swinging lamps and the cloister breeze."""
 
-from math import cos, exp, sin
+from math import exp, sin
 
 import cv2 as cv
+import fire
 import numpy as np
 
 # Centre, radii, horizontal drift per vertical pixel, peak, time, BGR tint.
@@ -34,25 +35,75 @@ LIGHTS = {
         (480, 329, 68, 180, 0, 0.29, 3.3, GOLD),
     ],
 }
+# Each entry is a fixture centre and the second it catches. Mirrored
+# fixtures share the same time. The sanctuary lamps remain lit throughout.
 WICKS = {
     1: [
-        (69, 394),
-        (168, 413),
-        (201, 434),
-        (238, 428),
-        (330, 428),
-        (370, 341),
-        (420, 413),
-        (445, 404),
-        (478, 307),
+        (370, 341, 1.43),
+        (69, 394, 2.52),
+        (168, 413, 2.84),
+        (201, 434, 3.03),
+        (238, 428, 3.18),
+        (330, 428, 3.48),
+        (420, 413, 3.76),
+        (445, 404, 3.92),
+        (480, 388, 4.14),
+        (480, 326, 4.88),
+        (480, 297, 5.14),
+        (480, 263, 5.58),
     ],
-    2: [(66, 395), (168, 414), (199, 436), (243, 430), (266, 449), (330, 429), (410, 445)],
-    3: [(797, 379), (598, 378), (574, 375), (644, 282), (596, 314), (571, 327)],
-    4: [(326, 378), (376, 375), (442, 356), (480, 181)],
-    5: [(475, 248), (892, 359), (135, 358)],
-    7: [(447, 372), (416, 399), (840, 373), (678, 511), (234, 432), (586, 430)],
-    8: [(556, 298), (620, 331), (775, 343)],
-    9: [(59, 397), (161, 416), (238, 437), (326, 430), (411, 429), (462, 431)],
+    2: [
+        (146, 294, 1.77),
+        (66, 395, 2.29),
+        (168, 414, 2.69),
+        (199, 436, 2.89),
+        (243, 430, 3.07),
+        (266, 449, 3.22),
+        (330, 429, 3.55),
+        (410, 445, 3.88),
+    ],
+    3: [
+        (797, 379, 1),
+        (644, 282, 1.75),
+        (598, 378, 2.23),
+        (596, 314, 2.62),
+        (574, 375, 3.04),
+        (571, 327, 3.42),
+        (556, 337, 3.8),
+    ],
+    4: [
+        (316, 380, 1),
+        (322, 377, 1.18),
+        (327, 371, 1.36),
+        (332, 377, 1.54),
+        (337, 380, 1.72),
+        (360, 382, 2.02),
+        (368, 376, 2.21),
+        (376, 365, 2.4),
+        (384, 376, 2.59),
+        (392, 382, 2.78),
+        (429, 357, 3.12),
+        (442, 356, 3.36),
+        (456, 356, 3.6),
+    ],
+    5: [(171, 424, 0.38), (135, 358, 1.48), (892, 359, 2.12), (475, 248, 3.16)],
+    7: [
+        (447, 372, 1.7),
+        (416, 399, 2.05),
+        (840, 373, 2.65),
+        (586, 430, 3.15),
+        (234, 432, 3.54),
+        (678, 511, 3.89),
+    ],
+    8: [(775, 343, 1.05), (620, 331, 1.86), (588, 304, 2.46), (561, 304, 2.88), (534, 294, 3.3)],
+    9: [
+        (59, 397, 0.7),
+        (161, 416, 1.35),
+        (238, 437, 1.94),
+        (326, 430, 2.54),
+        (411, 429, 3.12),
+        (462, 431, 3.66),
+    ],
 }
 
 
@@ -67,47 +118,43 @@ def illumination(scene, base):
         lights.append((field[:, :, None] * np.float32(color) * strength, peak))
     groups = WICKS[scene]
     if scene in (1, 2, 4, 9):
-        groups = groups + [(960 - x, y) for x, y in groups if x < 470]
-    flames = []
-    tips = []
-    for i, (cx, cy) in enumerate(groups):
-        r = 32 if cx in (797, 478, 447, 475, 840) else 19
+        groups = groups + [(960 - cx, cy, at) for cx, cy, at in groups if cx < 480]
+    # Suppress only the luminous pigment of a wick. Broad shadow masks
+    # would leave dark circles on the gilding before the flame arrives.
+    blue, _, red = cv.split(cv.resize(base, (480, 270), interpolation=cv.INTER_AREA).astype("f"))
+    hot = np.clip((red - cv.GaussianBlur(red, (0, 0), 4) - 14) / 54, 0, 1)
+    hot *= np.clip((red - blue - 15) / 40, 0, 1)
+    fixtures = []
+    for cx, cy, at in groups:
+        radius = 6 if scene == 4 else 30 if (cx, cy) in ((447, 372), (840, 373), (475, 248)) else 17
         ix, iy = round(cx / 2), round(cy / 2)
-        sl = np.s_[iy - r : iy + r, ix - r : ix + r]
-        glow = np.exp(-4 * (((x[sl] - cx) / (2 * r)) ** 2 + ((y[sl] - cy) / (2 * r)) ** 2))
-        # Find hot cores within the designated candle group.
-        s = base.shape[1] / 960
-        a, b = int((cx - r) * s), int((cy - 12) * s)
-        area = base[b : b + int(24 * s), a : a + int(2 * r * s)]
-        blue, green, red = cv.split(area)
-        hot = ((red > 224) & (green > 150) & (blue < green)).astype("uint8")
-        _, _, stats, centres = cv.connectedComponentsWithStats(hot)
-        for (px, py), (_, _, w, h, n) in zip(centres[1:], stats[1:]):
-            if 3 <= n <= 180 and h >= w * 0.75:
-                tips.append((a + round(px), b + round(py), i + px * 0.1))
-        flames.append((sl, glow[:, :, None] * np.float32(GOLD), i))
+        sl = np.s_[iy - radius : iy + radius, ix - radius : ix + radius]
+        d = ((x[sl] - cx) ** 2 + (y[sl] - cy) ** 2) / radius**2
+        pool = np.exp(-1.45 * d)
+        core = np.exp(-11 * d)
+        fixtures.append((sl, at, pool, core))
 
     def move(frame, t, weight):
-        # Clouds soften the direct light, leaving ambient light in the shadows.
-        gain = np.full((270, 480, 3), 1 - 0.12 * weight, "f")
+        # One continuous dawn. Keep the painted highlights in shadow until
+        # the arriving flame lights them, then let the daylight take over.
+        dusk = (1 - fire.ease((t - 0.65) / 5.4)) * (1 if scene in (1, 2) else 0.76)
+        gain = np.empty((270, 480, 3), "f")
+        gain[:] = 1 - dusk * np.float32([0.61, 0.72, 0.78])
         for field, peak in lights:
-            gain += field * (weight * (1.16 * exp(-0.5 * ((t - peak) / 1.03) ** 2) - 0.32))
-        for sl, glow, p in flames:
-            gain[sl] += glow * (
-                weight
-                * (0.15 + 0.19 * sin(9 * t + p) + 0.11 * sin(14 * t + 3 * p) + 0.07 * sin(t * 26 + p))
-            )
+            gain += field * (0.42 * weight * fire.ease((t - peak + 0.35) / 2))
+        shade = np.zeros(gain.shape[:2], "f")
+        warmth = np.zeros_like(shade)
+        for sl, at, pool, core in fixtures:
+            lit = fire.ease((t - at + 0.08) / 0.32)
+            np.maximum(shade[sl], (1 - lit) * pool, out=shade[sl])
+            np.maximum(warmth[sl], lit * (pool + 0.7 * core), out=warmth[sl])
+        gain *= 1 - 0.69 * (hot * shade)[:, :, None]
+        gain += warmth[:, :, None] * np.float32([0.39, 0.66, 0.79]) * weight
         cv.multiply(frame, cv.resize(gain, frame.shape[1::-1]), dst=frame, dtype=cv.CV_8U)
-        for a, b, p in tips:
-            roi = frame[b - 12 : b + 12, a - 7 : a + 7]
-            lean = weight * (1.8 * sin(10 * t + p) + 0.9 * sin(18 * t + p))
-            stretch = weight * (0.2 * sin(15 * t + p) + 0.14 * cos(8 * t - p))
-            m = np.float32([[1, -lean / 12, lean], [0, 1 + stretch, -15 * stretch]])
-            moved = cv.warpAffine(roi, m, (14, 24), borderMode=cv.BORDER_REPLICATE)
-            cv.blendLinear(roi, moved, 1 - soft, soft, dst=roi)
+        # Soft amber scatter carries light beyond the painted tip.
+        halo = (warmth[:, :, None] * np.float32([5, 21, 38]) * weight).astype("uint8")
+        cv.add(frame, cv.resize(halo, frame.shape[1::-1]), dst=frame)
 
-    soft = cv.getGaussianKernel(24, 5) @ cv.getGaussianKernel(14, 2.7).T
-    soft = (soft / soft.max()).astype("f")
     return move
 
 

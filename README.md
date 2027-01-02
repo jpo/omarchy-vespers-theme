@@ -12,10 +12,10 @@ Each painting comes to life for seven seconds. The viewpoint stays fixed as peop
 
 | Wallpaper | Intro |
 | --- | --- |
-| [Vespers](backgrounds/1-vespers.webp) | [Three clerics approach the sanctuary as the altar servers bow.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [Doves dip below the rose as sunlight crosses the stained glass and marble.](backgrounds/intros/2-rose-window.mp4) |
+| [Vespers](backgrounds/1-vespers.webp) | [A flame splits to light the angel torches, sweeps along the candles and winds up the chandelier as three clerics approach.](backgrounds/intros/1-vespers.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [Doves dip below the rose while twin flames kindle the candelabra from the side aisles inward.](backgrounds/intros/2-rose-window.mp4) |
 | [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [A breeze stirs the cypress and the hanging lantern. Incense curls along the arcade.](backgrounds/intros/3-vesper-cloister.mp4) |
-| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [The red sanctuary lamp swings above the altar while smoke billows from the brass bowl.](backgrounds/intros/4-gilded-chapel.mp4) |
+| [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [The sanctuary lamp swings as 26 tapers kindle in sequence and incense rises from the brass bowl.](backgrounds/intros/4-gilded-chapel.mp4) |
 | [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [A visitor gestures to a priest, a child looks up, and a hound bounds past the elder.](backgrounds/intros/5-candlelit-nave.mp4) |
 | [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Swifts bank over the Duomo as clouds drift and the lights of Florence ripple in the Arno.](backgrounds/intros/6-florence-duomo.mp4) |
 | [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter leans into his pole as the hounds stir on the nave floor.](backgrounds/intros/7-vesper-chandeliers.mp4) |

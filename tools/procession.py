@@ -378,16 +378,15 @@ def nave(art):
             bearer.draw(frame, x + ax * head, y + ay * head + 9 * lift * arm)
         x, y = torches.x, torches.y
         lift = left * lifts[0] + (1 - left) * lifts[1]
-        flicker = np.sin(13 * t + y * 0.065) + 0.55 * np.sin(22 * t + y * 0.087)
+        curl = np.sin(4 * t + y * 0.065)
         dx = smoke * (5 * np.sin(y * 0.057 + 5 * t) + 2 * np.sin(y * 0.114 + 7 * t))
-        dy = lift + smoke * 3 * flicker
+        dy = lift + smoke * 3 * curl
         light = cv2.remap(
             emission,
             (x + dx - torches.x0).astype(np.float32),
             (y + dy - torches.y0).astype(np.float32),
             cv2.INTER_LINEAR,
         )
-        add = light * (1 + 0.15 * flicker[..., None] * ramp((275 - y) / 28)[..., None])
-        frame[torches.rect] = np.clip(frame[torches.rect] + add, 0, 255)
+        frame[torches.rect] = np.clip(frame[torches.rect] + light, 0, 255)
 
     return animate

@@ -216,9 +216,7 @@ def prepare(base):
             borderMode=cv2.BORDER_REPLICATE,
         )
         city = frame[round(450 * scale) : round(450 * scale) + len(glow)]
-        cv2.addWeighted(
-            city, 1.0, glow, weight * (0.36 + 0.52 * sin(t * 1.6)), 0, dst=city, dtype=cv2.CV_8U
-        )
+        cv2.addWeighted(city, 1.0, glow, -min(1, max(0, (4.5 - t) / 3.5)), 0, dst=city, dtype=cv2.CV_8U)
         _flock(frame, t, scale)
 
     return animate
