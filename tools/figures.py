@@ -149,7 +149,7 @@ def hounds(base):
 
 
 def glance(stage, outline, centre):
-    """Turn the painted profile across the face as the letter passes."""
+    """Turn the painted profile as the two figures exchange glances."""
     head = stage.layer(*outline)
     x = stage.x - centre
     z = np.sqrt(np.maximum(0, 1 - (x / 16) ** 2))
@@ -262,16 +262,14 @@ def companions(base):
     torso = ramp((343 - s.y) / 58)
 
     def perform(t):
-        # She sees the letter, reaches into its path and recoils a little
-        # at contact. Her gaze drops to the seal, then returns to the sender.
-        reach = beat(t, 3.31, 4.46, 5.14)
-        nod = beat(t, 1, 2.7, 4.5) + 0.68 * beat(t, 4.1, 4.93, 6.41)
-        look_left = ramp((t - 2.44) / 0.49) * ramp((6.52 - t) / 0.48)
-        incline = 0.52 * beat(t, 2.23, 3.5, 4.55) - 0.51 * beat(t, 4.46, 5.12, 5.72)
-        s.turn(guide, (1246, 315), -0.092 * reach, torso)
-        s.turn(sleeve, (1246, 256), actors.catch(t) + 0.18 * beat(t, 0, 1.86, 3.13))
-        look((1252, 241), look_left, incline, dx=-6 * reach)
-        s.turn(friend, (1328, 304), -0.16 * nod, torso)
+        # Point down the aisle. Her companion leans in to follow her gaze.
+        point = beat(t, 0.42, 2.42, 4.9)
+        turn = ramp((t - 1.18) / 0.92) * ramp((5.54 - t) / 0.94)
+        nod = beat(t, 1.98, 3.28, 4.92)
+        s.turn(guide, (1246, 315), -0.044 * point, torso)
+        s.turn(sleeve, (1246, 256), 0.22 * point, dx=-2 * point)
+        look((1252, 241), turn, 0.13 * point, dx=-3 * point)
+        s.turn(friend, (1328, 304), -0.13 * nod, torso)
 
     s.perform = perform
     return s
@@ -344,18 +342,13 @@ def choir(base):
     body = ramp((348 - s.y) / 45)
 
     def perform(t):
-        # Reach for the tail of the sheet slightly too late.
-        release = beat(t, 1.12, 1.84, 2.78)
-        follow = beat(t, 1.24, 2.12, 3.22)
-        look_right = ramp((t - 2.77) / 0.31) * ramp((6.52 - t) / 0.47)
-        turn = 0.69 * beat(t, 1.32, 2.58, 3.04) - 0.57 * beat(t, 2.93, 3.47, 4.92)
-        turn += 0.17 * beat(t, 5.22, 5.57, 6)
-        dx = -7 * follow + 5 * look_right
-        s.turn(singer, (863, 338), -0.11 * follow, body, dx=dx * body)
-        s.turn(
-            arm, (857, 300), 0.98 * release - 0.36 * beat(t, 2.9, 4.55, 6.28), dx=dx - 4 * follow
-        )
-        look((863, 283), look_right, turn, dx=dx - 6 * follow, dy=-2 * follow)
+        # A small answering bow, with both hands held near the robe.
+        turn = ramp((t - 2.12) / 0.88) * ramp((5.99 - t) / 0.86)
+        bow = beat(t, 3.04, 3.89, 5.04)
+        dx = 3 * turn + 3 * bow
+        s.turn(singer, (863, 338), 0.055 * bow, body, dx=dx * body)
+        s.turn(arm, (857, 300), -0.055 * bow, dx=dx, dy=2 * bow)
+        look((863, 283), turn, 0.24 * bow, dx=dx + 3 * bow, dy=3 * bow)
 
     s.perform = perform
     return s
@@ -428,13 +421,10 @@ def walker(base):
 def prepare(scene, base):
     cast = {7: (encounter, lamplighter, hounds), 8: (companions, walker, choir)}
     stages = [make(base[-500:]) for make in cast[scene]]
-    paper = actors.leaf(base[-500:]) if scene == 8 else None
 
     def animate(frame, t, weight):
         if weight > 0:
             for stage in stages:
                 stage.render(frame[-500:], t, weight if scene==7 else ramp((6.79-t)/.54))
-            if paper is not None:
-                actors.parchment(frame, paper, t, weight)
 
     return animate

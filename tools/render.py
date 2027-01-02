@@ -61,8 +61,6 @@ def prepare(scene, base):
         moves.extend(braziers.joint(i) for i in range(2))
     if scene == 2:
         moves.append(petals.prepare(base))
-    if scene in (1, 7):
-        moves.append(pendants.prepare(scene, base))
     if scene == 7:
         moves.append(pendants.taper)
     if scene == 1:

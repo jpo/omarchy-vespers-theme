@@ -182,8 +182,6 @@ def gilding(x, y, stone):
 
 
 def rose(x, y, glass):
-    import rosette
-
     # Project the rose onto the polished aisle. Invert it vertically and
     # widen the image towards the camera. Preserve the wheel's stone spokes.
     plane = np.s_[474:540, 202:758]
@@ -196,8 +194,8 @@ def rose(x, y, glass):
         p = ease((t - 2.1) / 3.5)
         u = dx / (2.5 + p * 1.65) / lens + 19 * (1 - p)
         v = (f + 13 - 24 * p) / (0.55 + 0.26 * p) / lens
-        cast = cv.remap(rosette.projected(texture, t), 80 + u, 80 - v, cv.INTER_LINEAR)
-        cast *= smooth((78 - np.hypot(u, v)) / 4)[:, :, None]
+        cast = cv.remap(texture, 46 + u, 46 - v, cv.INTER_LINEAR)
+        cast *= smooth((46 - np.hypot(u, v)) / 4)[:, :, None]
         out = np.zeros_like(glass)
         out[plane] = cast * 1.04 + cv.GaussianBlur(cast, (0, 0), 8) * 0.31
         out[plane] *= smooth((147 + np.maximum(0, f + 2) * 3 - abs(dx)) / 8)[:, :, None]

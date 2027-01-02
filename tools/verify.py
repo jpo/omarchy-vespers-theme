@@ -7,7 +7,6 @@ import subprocess
 import cv2 as cv
 import light
 import numpy as np
-import pendants
 from render import FPS, ROOT
 
 # Compare peak light to the settled frame, so a simple dawn exposure
@@ -20,7 +19,6 @@ RADIANCE = {
         ("aisle", 5.65, (442, 474, 526, 507), 35),
     ],
     2: [
-        ("open petals", 3.5, (450, 216, 510, 257), 115),
         ("rose", 5, (437, 198, 523, 272), 55),
         ("lancets", 5, (429, 295, 531, 372), 60),
         ("projected rose", 5, (350, 488, 610, 538), 45),
@@ -84,16 +82,9 @@ def verify(scene):
         for x, y, _, at in light.WICKS[scene]:
             x, y = round(x), round(y)
 
-            def sample(sec, x=x, y=y):
-                index = round(sec * FPS)
-                if (scene == 7 and 420 <= x <= 479 and 350 <= y <= 390) or (
-                    scene == 1 and 450 <= x <= 513 and 250 <= y <= 334
-                ):
-                    x += round(pendants.offset(scene, y * 8 / 3, index / FPS) * 3 / 8)
-                return frames[index, y - 1 : y + 2, x - 1 : x + 2].mean()
-
-            before = sample(max(0, at - 0.35))
-            after = sample(at + 0.32)
+            samples = frames[:, y - 1 : y + 2, x - 1 : x + 2].mean(axis=(1, 2))
+            before = samples[round(max(0, at - 0.35) * FPS)]
+            after = samples[round((at + 0.32) * FPS)]
             if after - before < 14:
                 raise ValueError(f"{video.name} missed the light at {(x, y)} near {at:.2f}s")
 

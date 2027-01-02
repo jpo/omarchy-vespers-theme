@@ -12,14 +12,14 @@ Each painting comes to life for seven seconds. The viewpoint stays fixed as peop
 
 | Wallpaper | Intro |
 | --- | --- |
-| [Vespers](backgrounds/1-vespers.webp) | [Marble saints bow and angels lift their braziers. Gold leaf spirals from the vault as the chandelier swings and the procession kneels.](backgrounds/intros/1-vespers.mp4) |
-| [Rose Window](backgrounds/2-rose-window.webp) | [Sixteen panes open like petals. Three become butterflies as the doves bank away and coloured shadows sweep the aisle.](backgrounds/intros/2-rose-window.mp4) |
+| [Vespers](backgrounds/1-vespers.webp) | [Marble saints bow and angels lift their braziers. Gold leaf spirals from the vault as the procession kneels.](backgrounds/intros/1-vespers.mp4) |
+| [Rose Window](backgrounds/2-rose-window.webp) | [Doves and butterflies cross the nave as light shines through the rose and casts its pattern on the marble.](backgrounds/intros/2-rose-window.mp4) |
 | [Vesper Cloister](backgrounds/3-vesper-cloister.webp) | [Rain blows through the courtyard. The cypresses bend, leaves scatter and sunlight breaks across the wet marble.](backgrounds/intros/3-vesper-cloister.mp4) |
 | [Gilded Chapel](backgrounds/4-gilded-chapel.webp) | [Angels descend and bow as the monstrance rises. Its engraved rays catch in the incense and its reflection travels across the floor.](backgrounds/intros/4-gilded-chapel.mp4) |
 | [Candlelit Nave](backgrounds/5-candlelit-nave.webp) | [A child throws a ball. An elder lifts his foot just in time and the hound skids to a stop, then looks back.](backgrounds/intros/5-candlelit-nave.mp4) |
 | [Florence Duomo](backgrounds/6-florence-duomo.webp) | [Swifts wheel behind the Duomo at sunset. Windows light across Florence and the boatman’s wake scatters their reflections on the Arno.](backgrounds/intros/6-florence-duomo.mp4) |
-| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter touches a taper to the chandelier. The brass swings on its chain as a boy tosses a biscuit to a hound.](backgrounds/intros/7-vesper-chandeliers.mp4) |
-| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [A handwritten invitation slips out of reach, turns in the light and lands in the woman’s hand.](backgrounds/intros/8-gothic-vigil.mp4) |
+| [Vesper Chandeliers](backgrounds/7-vesper-chandeliers.webp) | [The lamplighter touches a taper to the chandelier. A boy tosses a biscuit to a hound.](backgrounds/intros/7-vesper-chandeliers.mp4) |
+| [Gothic Vigil](backgrounds/8-gothic-vigil.webp) | [A woman points down the aisle. The priest catches her eye and bows.](backgrounds/intros/8-gothic-vigil.mp4) |
 | [Sagrada Família](backgrounds/9-sagrada-familia.webp) | [Blue and amber light climb the branching columns. Doves stir dust in the skylight as leaf shadows cross the marble.](backgrounds/intros/9-sagrada-familia.mp4) |
 
 Press **Super + Ctrl + W** (also **Super + Ctrl + Space**, or **Appearance > Background** in the Omarchy menu) to pick a scene. On Omarchy versions with intro support, enable animations in **Appearance** and run these commands to play the next scene:
@@ -40,9 +40,9 @@ The animation sources live in [tools](tools). Playback needs only the MP4 files.
 uv run --no-project --python 3.12 --with numpy==2.6.0 --with opencv-python-headless==5.1.0.95 python tools/render.py
 ```
 
-Append scene numbers such as `2 9` to rebuild only those clips. The renderer replaces each MP4 after encoding succeeds. Run the same command with `tools/verify.py` in place of `tools/render.py` to check the encoded clips, moving wick positions, lighting cues, frame transitions and final frames.
+Append scene numbers such as `2 9` to rebuild only those clips. The renderer replaces each MP4 after encoding succeeds. Run the same command with `tools/verify.py` in place of `tools/render.py` to check the encoded clips, wick ignition, lighting cues, frame transitions and final frames.
 
-The renderer uses the [repair plates](tools/plates) to uncover the stonework behind painted smoke and swinging chandeliers. Black marks untouched pixels in the smoke plates. The two fixture plates use an alpha channel around the restored architecture. They were prepared locally using [LaMa](https://huggingface.co/Carve/LaMa-ONNX) and details from the paintings. Rendering needs no model download. The cloister and chapel use perspective and mirror samples from the original artwork instead.
+The renderer uses the [repair plates](tools/plates) to uncover the stonework behind painted smoke. Black marks untouched pixels in the smoke plates. They were prepared locally using [LaMa](https://huggingface.co/Carve/LaMa-ONNX) and details from the paintings. Rendering needs no model download. The cloister and chapel use perspective and mirror samples from the original artwork instead.
 
 </details>
 
